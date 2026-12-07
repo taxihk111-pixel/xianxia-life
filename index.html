@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>凡人求生・慢節奏修仙</title>
+  <style>
+    :root {
+      --bg: #0f1318;
+      --panel: #171d26;
+      --panel-alt: #1f2733;
+      --parchment: #f5efe2;
+      --parchment-dark: #e6dcc8;
+      --ink: #241e18;
+      --border: #2f3b4c;
+      --text: #ece6db;
+      --muted: #94a3b8;
+      --gold: #eab349;
+      --jade: #34d399;
+      --sky: #38bdf8;
+      --crimson: #f87171;
+      --violet: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      padding: 8px;
+    }
+    .app { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .sticky-header {
+      position: sticky; top: 0; z-index: 60; background: var(--bg);
+      padding-bottom: 4px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+    }
+    .sub-box {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    }
+    .parchment-box {
+      background: linear-gradient(145deg, var(--parchment), var(--parchment-dark));
+      color: var(--ink);
+      border: 1px solid #cbbba0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+    .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 10px; align-items: start; }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .btn {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+      background: #273241; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
+      transition: transform 0.08s, filter 0.12s; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.15); }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+    .btn-gold { background: #8c5f0e; border-color: #eab349; }
+    .btn-jade { background: #066d4b; border-color: #34d399; }
+    .btn-sky { background: #035c8f; border-color: #38bdf8; }
+    .btn-red { background: #8f1132; border-color: #f87171; }
+    .btn-violet { background: #5d1d91; border-color: #c084fc; }
+
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    }
+    .bar-bg { width: 100%; height: 7px; background: #090c10; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .nav-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav-item {
+      padding: 9px 4px; border-radius: 9px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; text-align: center;
+    }
+    .nav-item.active {
+      background: #232f3e; color: var(--gold); border-color: var(--gold);
+      box-shadow: 0 2px 10px rgba(234,179,73,0.22);
+    }
+
+    .sub-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .sub-tab {
+      padding: 5px 9px; border-radius: 7px; background: #19212c; border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .sub-tab.active { background: #283647; color: var(--jade); border-color: var(--jade); }
+    .shop-tab.active { background: #362a16; color: var(--gold); border-color: var(--gold); }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .log-box {
+      height: 510px; overflow-y: auto; background: #090c10; border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px; font-size: 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .log-item { border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 4px; }
+    .log-t { color: #64748b; font-family: monospace; font-size: 11px; margin-right: 5px; }
+
+    .q0 { color: #9ca3af; } .q1 { color: #f8fafc; } .q2 { color: #4ade80; }
+    .q3 { color: #38bdf8; } .q4 { color: #c084fc; } .q5 { color: #fb7185; }
+    .q6 { color: #facc15; text-shadow: 0 0 6px rgba(250,204,21,0.45); }
+    .q7 {
+      background: linear-gradient(90deg,#f43f5e,#f59e0b,#10b981,#38bdf8,#a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900;
+    }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 999;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      background: var(--panel); border: 1px solid #475569; border-radius: 14px;
+      max-width: 560px; width: 100%; padding: 18px; box-shadow: 0 14px 40px rgba(0,0,0,0.8);
+      max-height: 90vh; overflow-y: auto;
+    }
+    select, input[type="number"], input[type="text"] {
+      background: #0d1117; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 7px; font-size: 12px;
+    }
+    .c-gold { color: var(--gold); } .c-jade { color: var(--jade); }
+    .c-sky { color: var(--sky); } .c-red { color: var(--crimson); }
+    .c-violet { color: var(--violet); } .c-muted { color: var(--muted); }
+    .xs { font-size: 11.5px; } .sm { font-size: 12.5px; } .bold { font-weight: 700; }
+    .mt2 { margin-top: 8px; } .mb2 { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 頂部固定狀態列 -->
+  <div class="sticky-header">
+    <div class="card" style="padding: 9px 11px;">
+      <div class="flex-between">
+        <div class="flex-row">
+          <span class="tag c-gold" id="hdrRealm">凡人 1層</span>
+          <span class="tag c-jade" id="hdrLoc">📍 青石鎮外茅屋</span>
+          <span class="tag" id="hdrWeather">☀️ 晴朗微風</span>
+          <span class="tag c-gold" id="hdrCoin">🪙 35文</span>
+          <span class="tag" id="hdrWeight">⚖️ 0.0 / 35.0斤</span>
+          <span class="tag c-sky" id="hdrWater">💧 水袋 3/3</span>
+        </div>
+        <div class="flex-row">
+          <span class="xs c-muted" id="hdrClock">香港時間 00:00:00</span>
+          <button class="btn btn-sm btn-red" id="btnReset">重置</button>
+        </div>
+      </div>
+
+      <!-- 四大即時狀態條 -->
+      <div class="grid-3 mt2">
+        <div class="sub-box" style="padding:6px 9px;">
+          <div class="flex-between xs"><span>❤️ 氣血</span><b id="txtHp">80 / 80</b></div>
+          <div class="bar-bg"><div class="bar-fill" id="barHp" style="width:100%;background:#ef4444;"></div></div>
+        </div>
+        <div class="sub-box" style="padding:6px 9px;">
+          <div class="flex-between xs"><span>🍚 飽食</span><b id="txtHunger">80 / 100</b></div>
+          <div class="bar-bg"><div class="bar-fill" id="barHunger" style="width:80%;background:#f59e0b;"></div></div>
+        </div>
+        <div class="sub-box" style="padding:6px 9px;">
+          <div class="flex-between xs"><span>💧 口渴</span><b id="txtThirst">80 / 100</b></div>
+          <div class="bar-bg"><div class="bar-fill" id="barThirst" style="width:80%;background:#38bdf8;"></div></div>
+        </div>
+      </div>
+
+      <!-- 時間流速與快轉測試列 -->
+      <div class="sub-box mt2 flex-between" style="padding:5px 9px;border-style:dashed;border-color:rgba(234,179,73,0.45);">
+        <div class="flex-row">
+          <span class="xs c-gold bold">⏳ 時間流速：</span>
+          <button class="btn btn-sm btn-sky" data-speed="1" id="spd1">1x 真實</button>
+          <button class="btn btn-sm" data-speed="10" id="spd10">10x</button>
+          <button class="btn btn-sm" data-speed="60" id="spd60">60x (1秒=1分)</button>
+        </div>
+        <div class="flex-row">
+          <span class="xs c-muted">快轉跳躍：</span>
+          <button class="btn btn-sm btn-gold" data-jump="0.1666667">+10秒</button>
+          <button class="btn btn-sm btn-gold" data-jump="10">+10分</button>
+          <button class="btn btn-sm btn-gold" data-jump="60">+1小時</button>
+          <button class="btn btn-sm btn-jade" data-jump="1440">+1日(24h)</button>
+        </div>
+      </div>
+
+      <!-- 飢渴虛脫警告條 -->
+      <div class="sub-box mt2" id="starveWarnBox" style="display:none;background:rgba(248,113,113,0.18);border-color:#f87171;padding:6px 10px;">
+        <div class="flex-between">
+          <span class="xs c-red bold">⚠️ 【飢渴虛脫】飽食或口渴已歸零！你渾身無力乜都做唔到（一般工作已暫停保留進度，狩獵已取消），目前只可飲水、進食或前往青石村坊市買粗糧！</span>
+          <button class="btn btn-sm btn-gold" id="btnEmergencyVillage">👣 急往坊市買粗糧</button>
+        </div>
+      </div>
+
+      <!-- 暫停保留進度提醒條 -->
+      <div class="sub-box mt2" id="pausedBox" style="display:none;background:rgba(56,189,248,0.15);border-color:#38bdf8;padding:6px 10px;">
+        <div class="flex-between">
+          <span class="xs c-sky bold" id="pausedLabel">⏸️ 已暫停工作（保留進度）</span>
+          <div class="flex-row">
+            <button class="btn btn-sm btn-jade" id="btnResumeTask">▶️ 飲食已補，繼續未完工作</button>
+            <button class="btn btn-sm" id="btnDiscardPaused">放棄此項</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 即時行動倒數進度條與微事件 -->
+      <div class="sub-box mt2" id="actionBox" style="display:none;background:#1d2838;border-color:#eab349;padding:7px 10px;">
+        <div class="flex-between">
+          <span class="xs c-gold bold" id="actionLabel">⏳ 行動進行中...</span>
+          <div class="flex-row">
+            <span class="xs c-sky bold" id="actionRemain">剩餘 00:00</span>
+            <button class="btn btn-sm btn-red" id="btnCancelAction">中斷</button>
+          </div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="actionBar" style="width:0%;background:linear-gradient(90deg,#eab349,#34d399);"></div></div>
+        <div class="xs c-muted mt2" id="actionFlavor">🍃 山間微風拂面，心神平靜...</div>
+      </div>
+    </div>
+
+    <!-- 五大主分頁導覽列 -->
+    <div class="nav-bar">
+      <div class="nav-item active" data-tab="char">👤 人物</div>
+      <div class="nav-item" data-tab="bag">🎒 背包</div>
+      <div class="nav-item" data-tab="equip">⚔️ 裝備</div>
+      <div class="nav-item" data-tab="life">🌿 生活</div>
+      <div class="nav-item" data-tab="sched">📅 行程</div>
+    </div>
+  </div>
+
+  <!-- 主工作區 + 右側歷練日誌 -->
+  <div class="main-grid">
+    <div>
+      <div class="card tab-view active" id="view-char"></div>
+      <div class="card tab-view" id="view-bag"></div>
+      <div class="card tab-view" id="view-equip"></div>
+      <div class="card tab-view" id="view-life"></div>
+      <div class="card tab-view" id="view-sched"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb2">
+        <span class="bold c-gold">📜 凡塵歷練日誌</span>
+        <button class="btn btn-sm" id="btnClearLog">清空</button>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 彈窗區 ==================== -->
+<!-- 1. 創角洗點 -->
+<div class="modal-mask" id="modalCreate">
+  <div class="modal-box">
+    <h2 class="c-gold bold" style="font-size:17px;">🌱 踏入凡塵・初定根骨</h2>
+    <p class="xs c-muted mt2">你本是青石鎮外一名普通凡人，家門口就有山泉水井可裝滿水袋。請分配你的初始天賦點數（基礎各 3 點，另有 4 點自由分配）：</p>
+    <div class="sub-box mt2 flex-between">
+      <span class="bold">剩餘可分配點數：</span>
+      <span class="c-jade bold" style="font-size:17px;" id="ptsLeft">4</span>
+    </div>
+    <div id="createStats" class="mt2" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="flex-row mt2">
+      <button class="btn btn-sky" id="btnRoll" style="flex:1;">🎲 隨機重骰</button>
+      <button class="btn btn-jade" id="btnStartGame" style="flex:2;">✨ 確認根骨，開啟修仙路</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 同款食物冷卻防誤食確認視窗 -->
+<div class="modal-mask" id="modalFoodWarn">
+  <div class="modal-box" style="max-width:420px;">
+    <h3 class="c-gold bold">⚠️ 同款食物加成冷卻中</h3>
+    <p class="sm mt2" id="foodWarnText">你剛剛食過呢款食物，同款食物進食加成仍在冷卻中，現在再食只會恢復飽食與氣血，不會觸發屬性或修為加成。</p>
+    <div class="flex-row mt2">
+      <button class="btn" id="btnCancelEat" style="flex:1;">先唔食，留返遲啲</button>
+      <button class="btn btn-gold" id="btnConfirmEat" style="flex:1;">照食（僅補飽食）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 今日生活總結卡 -->
+<div class="modal-mask" id="modalSummary">
+  <div class="modal-box">
+    <div class="flex-between mb2">
+      <h3 class="c-gold bold">📊 今日生活總結卡</h3>
+      <span class="tag c-jade">微步驟生活總覽</span>
+    </div>
+    <div class="grid-2 mb2" id="summaryCards"></div>
+    <button class="btn btn-gold" id="btnCloseSummary" style="width:100%;">收下今日歷練成果</button>
+  </div>
+</div>
+
+<!-- 4. 重置確認視窗 -->
+<div class="modal-mask" id="modalReset">
+  <div class="modal-box" style="max-width:380px;">
+    <h3 class="c-red bold">⚠️ 重置凡人人生？</h3>
+    <p class="xs c-muted mt2">確定要清除所有修為、生活技能熟練度、屋企農田與物資，重新由凡人一層開始？</p>
+    <div class="flex-row mt2">
+      <button class="btn" id="btnCancelReset" style="flex:1;">取消</button>
+      <button class="btn btn-red" id="btnConfirmReset" style="flex:1;">確定重置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 1. 遊戲常數、保鮮時限與境界／八階品質設定 ==================== */
+const REALMS = [
+  { name:'凡人',     layers:['1層','2層','3層','4層','5層','6層','7層','8層','9層'] },
+  { name:'煉氣',     layers:['一層','二層','三層','四層','五層','六層','七層','八層','九層'] },
+  { name:'築基',     layers:['初期','初期巔峰','中期','中期巔峰','後期','後期巔峰','大圓滿'] },
+  { name:'金丹',     layers:['初期','中期','後期','大圓滿'] }
+];
+
+const CHEST_MAX_WEIGHT = 150.0;
+const CARCASS_SHELF_HRS = 48.0;
+const RAW_MEAT_SHELF_HRS = 48.0;
+const VEGGIE_SHELF_HRS = 120.0;
+const DRY_PREP_MINS = 60;
+const DRY_CURE_HRS = 24.0;
+const DRY_MAX_SLOTS = 8;
+
+const GRADES = [
+  { idx:0, name:'凡品', color:'灰', css:'q0', mult:1.00, foodPct:10, dropProb:0.00200, cultPct:1.5, price:80 },
+  { idx:1, name:'良品', color:'白', css:'q1', mult:1.15, foodPct:13, dropProb:0.00080, cultPct:3.5, price:220 },
+  { idx:2, name:'上品', color:'綠', css:'q2', mult:1.35, foodPct:17, dropProb:0.00030, cultPct:8.0, price:650 },
+  { idx:3, name:'精品', color:'藍', css:'q3', mult:1.60, foodPct:22, dropProb:0.00012, cultPct:18.0, price:1600 },
+  { idx:4, name:'極品', color:'紫', css:'q4', mult:1.95, foodPct:28, dropProb:0.00005, cultPct:40.0, price:4200 },
+  { idx:5, name:'絕品', color:'紅', css:'q5', mult:2.40, foodPct:35, dropProb:0.000025,cultPct:85.0, price:11000 },
+  { idx:6, name:'仙品', color:'金', css:'q6', mult:3.00, foodPct:43, dropProb:0.000015,cultPct:160.0,price:28000 },
+  { idx:7, name:'神品', color:'彩', css:'q7', mult:4.00, foodPct:52, dropProb:0.00001, cultPct:320.0,price:80000 }
+];
+
+const LOCATIONS = {
+  home:    { id:'home',    name:'青石鎮外茅屋', baseMin:0, tier:1, desc:'安穩茅屋，門口有山泉水可隨時免費裝滿水袋；內設150斤儲物箱、爐灶、風乾架、案板、工坊與農田。' },
+  village: { id:'village', name:'青石村坊市',   baseMin:1, tier:1, desc:'最近集市（基礎1分），分設糧鋪茶肆、張鐵匠鋪、回春堂、獵戶山貨鋪、珍寶閣及地下黑市(未開放)。' },
+  foot:    { id:'foot',    name:'青石山腳',     baseMin:1, tier:1, desc:'山腳林區（基礎1分），需配備柴刀或伐木斧方可斬樹伐木。' },
+  woods:   { id:'woods',   name:'青石山林',     baseMin:1, tier:1, desc:'初級外圍山林（基礎1分），可狩獵野兔/山雞/毒蛇，亦可採摘凡品～良品基礎草藥。' },
+  mine:    { id:'mine',    name:'黑石礦山',     baseMin:2, tier:2, desc:'中級荒山礦坑（基礎2分），需配備粗鐵鎬採礦，有機會遇小礦蟲。' },
+  forest:  { id:'forest',  name:'黑風林海',     baseMin:2, tier:2, desc:'中級深林險地（基礎2分），可狩獵野豬/鐵背蒼狼，亦產良品～精品進階草藥。' },
+  abyss:   { id:'abyss',   name:'迷霧深澗',     baseMin:3, tier:3, desc:'高級險峻禁地（基礎3分），可狩獵一階妖獸，生長珍品～神品罕見靈草。' }
+};
+
+/* ==================== 2. 物品、食材、乾貨、藥材與屍體資料 ==================== */
+const ITEMS = {
+  water_bag:    { id:'water_bag',    name:'牛皮水袋',   cat:'drink',    shopCat:'grain',  w:1.5, buy:12, sell:4,  desc:'可裝3次山泉水。返到屋企門口山泉可隨時免費裝滿！' },
+  ration_cake:  { id:'ration_cake',  name:'粗糧乾糧',   cat:'staple',   shopCat:'grain',  isMeat:false, eatMin:1, w:0.4, buy:4,  sell:1,  hunger:28, thirst:-4, hp:3,  desc:'最平價救命乾糧，飽食+28，口渴-4（飢渴歸零時可赴坊市購買救急）。' },
+
+  seed_veggie:  { id:'seed_veggie',  name:'青菜種子',   cat:'seed',     shopCat:'grain',  w:0.1, buy:3,  sell:1,  crop:'veggie', desc:'種於農田，最少1日(24h)成熟，收成有機會出本作物種子。' },
+  seed_radish:  { id:'seed_radish',  name:'白蘿蔔種子', cat:'seed',     shopCat:'grain',  w:0.1, buy:5,  sell:2,  crop:'radish', desc:'種於農田，需1.2日(29h)成熟，清甜爽口。' },
+  seed_corn:    { id:'seed_corn',    name:'黃粟米種子', cat:'seed',     shopCat:'grain',  w:0.1, buy:8,  sell:3,  crop:'corn',   desc:'種於農田，需1.5日(36h)成熟，飽肚耐放。' },
+  seed_herb_1:  { id:'seed_herb_1',  name:'止血草種子', cat:'seed',     shopCat:'clinic', w:0.1, buy:12, sell:5,  crop:'herb1',  desc:'藥草種子，需2日(48h)成熟，可煉製療傷藥。' },
+  seed_herb_3:  { id:'seed_herb_3',  name:'凝氣草種子', cat:'seed',     shopCat:'clinic', w:0.1, buy:38, sell:16, crop:'herb3',  desc:'珍貴靈草種子，需4日(96h)成熟，蘊含靈氣。' },
+
+  raw_veggie:   { id:'raw_veggie',   name:'新鮮青菜',   cat:'raw_food', shopCat:'grain',  isMeat:false, eatMin:1, w:0.7, buy:6,  sell:3,  hunger:18, thirst:4,  hp:2,  cookTo:'cook_veggie',   cookMin:1, dryTo:'dry_veggie',   desc:'最多放5日變壞；可清炒煮熟或入風乾架製成無限期菜乾（加成/售價少40%）。' },
+  raw_radish:   { id:'raw_radish',   name:'白蘿蔔',     cat:'raw_food', shopCat:'grain',  isMeat:false, eatMin:1, w:1.1, buy:9,  sell:5,  hunger:24, thirst:6,  hp:3,  cookTo:'cook_radish',   cookMin:1, dryTo:'dry_radish',   desc:'最多放5日變壞；可燉煮或入風乾架製成無限期蘿蔔乾（加成/售價少40%）。' },
+  raw_corn:     { id:'raw_corn',     name:'甜粟米',     cat:'raw_food', shopCat:'grain',  isMeat:false, eatMin:1, w:0.9, buy:14, sell:8,  hunger:28, thirst:2,  hp:4,  cookTo:'cook_corn',     cookMin:1, dryTo:'dry_corn',     desc:'最多放5日變壞；可蒸煮或入風乾架製成無限期粟米乾（加成/售價少40%）。' },
+
+  raw_rabbit:   { id:'raw_rabbit',   name:'生野兔肉',   cat:'raw_meat', shopCat:'hunter', isMeat:true,  eatMin:2, w:1.8, buy:18, sell:10, hunger:22, thirst:0,  hp:-3, cookTo:'cook_rabbit',   cookMin:2, dryTo:'dry_rabbit',   desc:'最多放2日變壞（不可煮食且賣價大跌）；可煮熟或入風乾架製成無限期肉乾（加成/售價少40%）。' },
+  raw_pheasant: { id:'raw_pheasant', name:'生山雞肉',   cat:'raw_meat', shopCat:'hunter', isMeat:true,  eatMin:2, w:1.6, buy:16, sell:9,  hunger:20, thirst:0,  hp:-2, cookTo:'cook_pheasant', cookMin:2, dryTo:'dry_pheasant', desc:'最多放2日變壞（不可煮食且賣價大跌）；可煮熟或入風乾架製成無限期肉乾（加成/售價少40%）。' },
+  raw_boar:     { id:'raw_boar',     name:'生野豬肉',   cat:'raw_meat', shopCat:'hunter', isMeat:true,  eatMin:2, w:4.2, buy:38, sell:24, hunger:35, thirst:0,  hp:-6, cookTo:'cook_boar',     cookMin:2, dryTo:'dry_boar',     desc:'最多放2日變壞（不可煮食且賣價大跌）；可煮熟或入風乾架製成無限期肉乾（加成/售價少40%）。' },
+  raw_wolf:     { id:'raw_wolf',     name:'生鐵背狼肉', cat:'raw_meat', shopCat:'hunter', isMeat:true,  eatMin:2, w:3.8, buy:44, sell:28, hunger:34, thirst:0,  hp:-8, cookTo:'cook_wolf',     cookMin:2, dryTo:'dry_wolf',     desc:'最多放2日變壞（不可煮食且賣價大跌）；可煮熟或入風乾架製成無限期肉乾（加成/售價少40%）。' },
+  raw_beast:    { id:'raw_beast',    name:'生一階妖獸肉',cat:'raw_meat',shopCat:'hunter', isMeat:true,  eatMin:2, w:4.8, buy:110,sell:70, hunger:45, thirst:0,  hp:-12,cookTo:'cook_beast',    cookMin:2, dryTo:'dry_beast',    desc:'最多放2日變壞；可靈火燉熟或入風乾架製成無限期妖獸肉乾（加成/售價少40%）。' },
+
+  dry_veggie:   { id:'dry_veggie',   name:'風乾菜乾',   cat:'dried',    shopCat:'grain',  isMeat:false, eatMin:1, w:0.35, sell:2,  hunger:11, thirst:0,  hp:1,  desc:'無限期保存永不變壞！因風乾脫水，飽食/氣血加成與坊市賣價比新鮮少 40%。' },
+  dry_radish:   { id:'dry_radish',   name:'風乾蘿蔔乾', cat:'dried',    shopCat:'grain',  isMeat:false, eatMin:1, w:0.55, sell:3,  hunger:14, thirst:0,  hp:2,  desc:'無限期保存永不變壞！飽食/氣血加成與坊市賣價比新鮮少 40%。' },
+  dry_corn:     { id:'dry_corn',     name:'風乾粟米乾', cat:'dried',    shopCat:'grain',  isMeat:false, eatMin:1, w:0.45, sell:5,  hunger:17, thirst:0,  hp:2,  desc:'無限期保存永不變壞！飽食/氣血加成與坊市賣價比新鮮少 40%。' },
+  dry_rabbit:   { id:'dry_rabbit',   name:'風乾野兔肉乾',cat:'dried',   shopCat:'grain',  isMeat:true,  eatMin:2, w:0.9,  sell:6,  hunger:13, thirst:-2, hp:0, statPool:['agi','con'], statMin:0.03, statMax:0.06, desc:'無限期保存永不變壞！飽食與屬性加成、坊市賣價均比新鮮少 40%。' },
+  dry_pheasant: { id:'dry_pheasant', name:'風乾山雞肉乾',cat:'dried',   shopCat:'grain',  isMeat:true,  eatMin:2, w:0.8,  sell:5,  hunger:12, thirst:-2, hp:0, statPool:['spi','agi'], statMin:0.03, statMax:0.06, desc:'無限期保存永不變壞！飽食與屬性加成、坊市賣價均比新鮮少 40%。' },
+  dry_boar:     { id:'dry_boar',     name:'風乾野豬肉乾',cat:'dried',   shopCat:'grain',  isMeat:true,  eatMin:2, w:2.1,  sell:14, hunger:21, thirst:-3, hp:0, statPool:['con','str'], statMin:0.04, statMax:0.06, desc:'無限期保存永不變壞！飽食與屬性加成、坊市賣價均比新鮮少 40%。' },
+  dry_wolf:     { id:'dry_wolf',     name:'風乾狼肉乾',  cat:'dried',    shopCat:'grain',  isMeat:true,  eatMin:2, w:1.9,  sell:17, hunger:20, thirst:-3, hp:0, statPool:['str','agi'], statMin:0.04, statMax:0.06, desc:'無限期保存永不變壞！飽食與屬性加成、坊市賣價均比新鮮少 40%。' },
+  dry_beast:    { id:'dry_beast',    name:'風乾妖獸肉乾',cat:'dried',   shopCat:'grain',  isMeat:true,  eatMin:2, w:2.4,  sell:42, hunger:27, thirst:-4, hp:0, statPool:['str','agi','con','spi'], statMin:0.07, statMax:0.13, desc:'無限期保存永不變壞！飽食與屬性加成、坊市賣價均比新鮮少 40%。' },
+
+  cook_veggie:  { id:'cook_veggie',  name:'清炒青菜',   cat:'cooked',   shopCat:'grain',  isMeat:false, eatMin:1, w:0.65, sell:6,  hunger:36, thirst:12, hp:6,  statPool:['agi','con'], statMin:0.01, statMax:0.03, desc:'熟菜(1分)：飽食+36，微幅隨機加敏捷或體質。' },
+  cook_radish:  { id:'cook_radish',  name:'清燉白蘿蔔', cat:'cooked',   shopCat:'grain',  isMeat:false, eatMin:1, w:1.0,  sell:10, hunger:44, thirst:18, hp:8,  statPool:['con','spi'], statMin:0.01, statMax:0.03, desc:'熟菜(1分)：飽食+44、口渴+18，微幅隨機加體質或靈力。' },
+  cook_corn:    { id:'cook_corn',    name:'籠蒸甜粟米', cat:'cooked',   shopCat:'grain',  isMeat:false, eatMin:1, w:0.85, sell:15, hunger:52, thirst:6,  hp:9,  statPool:['str','con'], statMin:0.02, statMax:0.04, desc:'熟食(1分)：飽食+52，微幅隨機加力量或體質。' },
+  cook_rabbit:  { id:'cook_rabbit',  name:'香烤野兔肉', cat:'cooked',   shopCat:'grain',  isMeat:true,  eatMin:2, w:1.6,  sell:22, hunger:55, thirst:-2, hp:12, statPool:['agi','con'], statMin:0.05, statMax:0.10, desc:'熟肉(2分)：飽食+55，隨機永久提升敏捷或體質！' },
+  cook_pheasant:{ id:'cook_pheasant',name:'炭燒山雞肉', cat:'cooked',   shopCat:'grain',  isMeat:true,  eatMin:2, w:1.5,  sell:20, hunger:50, thirst:-2, hp:12, statPool:['spi','agi'], statMin:0.05, statMax:0.10, desc:'熟肉(2分)：飽食+50，隨機永久提升靈力或敏捷！' },
+  cook_boar:    { id:'cook_boar',    name:'炙烤野豬排', cat:'cooked',   shopCat:'grain',  isMeat:true,  eatMin:2, w:3.6,  sell:48, hunger:80, thirst:-3, hp:20, statPool:['con','str'], statMin:0.06, statMax:0.10, desc:'熟肉(2分)：飽食+80，隨機永久提升體質或力量！' },
+  cook_wolf:    { id:'cook_wolf',    name:'鐵板蒼狼肉', cat:'cooked',   shopCat:'grain',  isMeat:true,  eatMin:2, w:3.3,  sell:55, hunger:78, thirst:-3, hp:22, statPool:['str','agi'], statMin:0.06, statMax:0.10, desc:'熟肉(2分)：飽食+78，隨機永久提升力量或敏捷！' },
+  cook_beast:   { id:'cook_beast',   name:'靈火燉妖獸肉',cat:'cooked',  shopCat:'grain',  isMeat:true,  eatMin:2, w:4.2,  sell:135,hunger:98, thirst:0,  hp:36, statPool:['str','agi','con','spi'], statMin:0.12, statMax:0.22, desc:'靈肉(2分)：飽食+98，大幅隨機永久提升屬性並微增修為！' },
+
+  herb_1:       { id:'herb_1',       name:'止血草',     cat:'herb',     shopCat:'clinic', w:0.2, buy:10, sell:5,  tier:1, desc:'初級藥草，可於回春堂出售或用於煉製止血散。' },
+  herb_2:       { id:'herb_2',       name:'活血花',     cat:'herb',     shopCat:'clinic', w:0.2, buy:18, sell:9,  tier:1, desc:'初級藥草，活絡氣血之良材。' },
+  herb_3:       { id:'herb_3',       name:'凝氣草',     cat:'herb',     shopCat:'clinic', w:0.2, buy:45, sell:22, tier:2, desc:'中級靈草，蘊含淡淡天地靈氣。' },
+  herb_4:       { id:'herb_4',       name:'百年黃精',   cat:'herb',     shopCat:'clinic', w:0.4, buy:110,sell:55, tier:2, desc:'中級珍稀藥材，大補元氣與傷勢。' },
+  herb_5:       { id:'herb_5',       name:'紫韻龍涎參', cat:'herb',     shopCat:'clinic', w:0.5, buy:320,sell:160,tier:3, desc:'高級罕見靈藥，藥效極為驚人。' },
+
+  med_bleed:    { id:'med_bleed',    name:'止血散',     cat:'med',      shopCat:'clinic', w:0.2, buy:28, sell:12, healHp:25, reduceDays:0.8, desc:'基礎外傷藥，回復25氣血，縮減約0.8日傷勢康復時間。' },
+  med_blood:    { id:'med_blood',    name:'活血膏',     cat:'med',      shopCat:'clinic', w:0.3, buy:65, sell:28, healHp:45, reduceDays:1.6, desc:'中級療傷膏，回復45氣血，縮減約1.6日傷勢康復時間。' },
+  med_spirit:   { id:'med_spirit',   name:'凝氣回春丹', cat:'med',      shopCat:'clinic', w:0.2, buy:160,sell:70, healHp:80, reduceDays:3.0, cultGain:1.2, desc:'上等靈丹，大補氣血與康復日數，並微增修為。' },
+
+  wood_mat:     { id:'wood_mat',     name:'普通木材',   cat:'mat',      shopCat:'hunter', w:2.2, sell:4,  desc:'砍樹所得木材，用於木工製作與修補器具。' },
+  hard_wood:    { id:'hard_wood',    name:'堅韌硬木',   cat:'mat',      shopCat:'hunter', w:3.0, sell:14, desc:'百年老樹心材，可交張鐵匠打造盾牌、長弓與護甲。' },
+  stone_mat:    { id:'stone_mat',    name:'山石',       cat:'mat',      shopCat:'smith',  w:3.2, sell:3,  desc:'黑石礦山掘出之山石（張鐵匠鋪高價回收）。' },
+  iron_ore:     { id:'iron_ore',     name:'粗鐵礦石',   cat:'mat',      shopCat:'smith',  w:4.0, sell:22, desc:'黑石礦山掘出之含鐵原礦，賣畀張鐵匠鋪價格最高！' },
+  hide_small:   { id:'hide_small',   name:'完整小獸皮', cat:'mat',      shopCat:'hunter', w:1.0, sell:12, desc:'野兔或山雞皮毛，可用於縫製輕便皮靴、頭飾或背簍。' },
+  hide_thick:   { id:'hide_thick',   name:'厚實野獸皮', cat:'mat',      shopCat:'hunter', w:3.2, sell:32, desc:'野豬或蒼狼厚皮，張鐵匠鋪定制皮甲、厚盾之上等主材。' },
+  bug_shell:    { id:'bug_shell',    name:'硬質礦蟲甲殼',cat:'mat',     shopCat:'smith',  w:1.8, sell:20, desc:'小礦蟲身上剝下之堅硬甲殼，可用於打造護盾與護甲。' },
+  beast_fang:   { id:'beast_fang',   name:'妖獸筋骨',   cat:'mat',      shopCat:'hunter', w:2.5, sell:65, desc:'一階妖獸筋骨，可交張鐵匠定制高階兵器與護具。' },
+
+  body_rabbit:   { id:'body_rabbit',   name:'野兔屍體(整隻)',   cat:'body', shopCat:'hunter', w:3.2, sell:16, bMin:8,  monster:false, desc:'重3.2斤，最多放2日變壞（變壞後不可分解且賣價大跌）。' },
+  body_pheasant: { id:'body_pheasant', name:'山雞屍體(整隻)',   cat:'body', shopCat:'hunter', w:2.8, sell:15, bMin:8,  monster:false, desc:'重2.8斤，最多放2日變壞（變壞後不可分解且賣價大跌）。' },
+  body_snake:    { id:'body_snake',    name:'青竹毒蛇(整條)',   cat:'body', shopCat:'hunter', w:2.5, sell:18, bMin:10, monster:false, desc:'重2.5斤，最多放2日變壞（變壞後不可分解且賣價大跌）。' },
+  body_bug:      { id:'body_bug',      name:'小礦蟲屍體(整隻)', cat:'body', shopCat:'hunter', w:3.5, sell:20, bMin:10, monster:false, desc:'重3.5斤，最多放2日變壞；趁新鮮分解可取礦蟲甲殼與碎礦石。' },
+  body_boar:     { id:'body_boar',     name:'山林野豬(整隻)',   cat:'body', shopCat:'hunter', w:15.0,sell:52, bMin:15, monster:false, desc:'重15斤，最多放2日變壞（變壞後不可分解且賣價大跌）。' },
+  body_wolf:     { id:'body_wolf',     name:'鐵背蒼狼(整隻)',   cat:'body', shopCat:'hunter', w:12.0,sell:58, bMin:15, monster:false, desc:'重12斤，最多放2日變壞（變壞後不可分解且賣價大跌）。' },
+  body_beast:    { id:'body_beast',    name:'一階妖獸(整隻)',   cat:'body', shopCat:'hunter', w:17.5,sell:170,bMin:20, monster:true,  desc:'重17.5斤，最多放2日變壞；趁新鮮分解有機會剖出八階妖丹！' }
+};
+
+/* ==================== 3. 農作物生長週期（最少1日=24h起跳） ==================== */
+const CROPS = {
+  veggie: { id:'veggie', name:'新鮮青菜', seedId:'seed_veggie', outId:'raw_veggie', hours:24,  baseQty:2, seedDropProb:0.45, xp:14 },
+  radish: { id:'radish', name:'白蘿蔔',   seedId:'seed_radish', outId:'raw_radish', hours:29,  baseQty:2, seedDropProb:0.42, xp:16 },
+  corn:   { id:'corn',   name:'甜粟米',   seedId:'seed_corn',   outId:'raw_corn',   hours:36,  baseQty:2, seedDropProb:0.40, xp:20 },
+  herb1:  { id:'herb1',  name:'止血草',   seedId:'seed_herb_1', outId:'herb_1',     hours:48,  baseQty:2, seedDropProb:0.35, xp:26 },
+  herb3:  { id:'herb3',  name:'凝氣草',   seedId:'seed_herb_3', outId:'herb_3',     hours:96,  baseQty:1, seedDropProb:0.28, xp:45 }
+};
+
+/* ==================== 4. 工具、兵器與全身裝備 ==================== */
+const TOOL_DEFS = {
+  knife_wood:  { id:'knife_wood',  name:'木柄柴刀',     slot:'main', role:['wood','hunt'], atk:3,  def:0, carry:0,  w:1.5, buy:18,  sell:7,  repairMat:'wood_mat', repairFee:6,  desc:'基礎柴刀，可斬細樹亦可防身。' },
+  axe_iron:    { id:'axe_iron',    name:'粗鐵伐木斧',   slot:'main', role:['wood'],        atk:5,  def:0, carry:0,  w:3.2, buy:48,  sell:20, repairMat:'iron_ore', repairFee:14, desc:'砍樹效率高，大幅提高出堅韌硬木機率。' },
+  pick_iron:   { id:'pick_iron',   name:'粗鐵鎬',       slot:'main', role:['mine'],        atk:4,  def:0, carry:0,  w:3.8, buy:45,  sell:18, repairMat:'iron_ore', repairFee:14, desc:'黑石礦山採礦必備鐵鎬。' },
+  herb_spade:  { id:'herb_spade',  name:'採藥鏟',       slot:'main', role:['gather'],      atk:2,  def:0, carry:0,  w:1.4, buy:32,  sell:12, repairMat:'iron_ore', repairFee:10, desc:'上山採摘藥草專用小鏟，保住完整藥根與高品級機率。' },
+  hoe_small:   { id:'hoe_small',   name:'小鐵鋤',       slot:'main', role:['farm'],        atk:2,  def:0, carry:0,  w:2.2, buy:28,  sell:11, repairMat:'iron_ore', repairFee:9,  desc:'打理農田播種、除草、翻土更加省力。' },
+  bow_hunter:  { id:'bow_hunter',  name:'山民獵弓',     slot:'main', role:['hunt'],        atk:9,  def:0, carry:0,  w:2.0, buy:75,  sell:30, repairMat:'hard_wood',repairFee:20, desc:'上山狩獵利器，首擊傷敵並提高尋獲率。' },
+  spear_iron:  { id:'spear_iron',  name:'精鐵短矛',     slot:'main', role:['hunt'],        atk:12, def:0, carry:0,  w:3.5, buy:115, sell:46, repairMat:'iron_ore', repairFee:28, desc:'張鐵匠鋪出品短矛，對野豬蒼狼威脅極大。' },
+
+  skin_knife:  { id:'skin_knife',  name:'粗製剝皮小刀', slot:'sub',  role:['butcher'],     atk:2,  def:0, carry:0,  w:0.8, buy:24,  sell:9,  repairMat:'iron_ore', repairFee:8,  desc:'親手屠宰分解獵物屍體必備刀具。' },
+  shield_wood: { id:'shield_wood', name:'硬木包邊圓盾', slot:'sub',  role:['def'],         atk:0,  def:5, carry:0,  w:3.0, buy:55,  sell:22, repairMat:'hard_wood',repairFee:15, desc:'副手木盾，大幅減少山林野獸撲擊傷害。' },
+
+  cloth_linen: { id:'cloth_linen', name:'粗布麻衣',     slot:'body', role:['def'],         atk:0,  def:2, carry:0,  w:1.2, buy:22,  sell:8,  repairMat:'wood_mat', repairFee:6,  desc:'尋常山民粗布衣服，略微抵禦風寒與刮擦。' },
+  hat_bamboo:  { id:'hat_bamboo',  name:'青竹斗笠',     slot:'head', role:['def'],         atk:0,  def:1, carry:0,  w:0.6, buy:15,  sell:5,  repairMat:'wood_mat', repairFee:5,  desc:'遮陽擋雨，雨天趕路與採藥更從容。' },
+  boots_straw: { id:'boots_straw', name:'厚底草鞋',     slot:'boots',role:['agi'],         atk:0,  def:1, carry:0,  w:0.7, buy:12,  sell:4,  repairMat:'wood_mat', repairFee:4,  desc:'輕便耐走，趕路與自動撤退更靈活。' },
+  charm_wood:  { id:'charm_wood',  name:'平安桃木符',   slot:'acc',  role:['spi'],         atk:0,  def:1, carry:0,  w:0.2, buy:40,  sell:15, repairMat:'hard_wood',repairFee:10, desc:'刻有平安紋之桃木飾品，微幅凝神護體。' },
+
+  basket_sml:  { id:'basket_sml',  name:'竹編小背簍',   slot:'back', role:['carry'],       atk:0,  def:0, carry:15, w:1.2, buy:25,  sell:10, repairMat:'wood_mat', repairFee:8,  desc:'裝備後負重上限 +15 斤。' },
+  basket_big:  { id:'basket_big',  name:'加固大木背架', slot:'back', role:['carry'],       atk:0,  def:0, carry:32, w:2.6, buy:72,  sell:28, repairMat:'hard_wood',repairFee:18, desc:'裝備後負重上限 +32 斤，山民遠行最愛。' }
+};
+
+const EQUIP_SLOTS = [
+  { key:'main',  label:'🗡️ 主手武器／工具' },
+  { key:'sub',   label:'🛡️ 副手／盾牌／剝皮刀' },
+  { key:'body',  label:'👘 衣服（護甲）' },
+  { key:'head',  label:'👒 頭飾' },
+  { key:'boots', label:'👢 靴子' },
+  { key:'acc',   label:'📿 飾品' },
+  { key:'back',  label:'🧺 背簍（負重器）' }
+];
+
+/* ==================== 5. 獵物與伴生小礦蟲資料 ==================== */
+const ENEMIES = {
+  woods: [
+    { name:'肥碩野兔', hp:26, atk:5,  def:1, bodyId:'body_rabbit',   weight:45 },
+    { name:'彩羽山雞', hp:24, atk:6,  def:1, bodyId:'body_pheasant', weight:38 },
+    { name:'青竹毒蛇', hp:32, atk:9,  def:2, bodyId:'body_snake',    weight:17 }
+  ],
+  forest: [
+    { name:'獠牙野豬', hp:62, atk:14, def:5, bodyId:'body_boar',     weight:55 },
+    { name:'鐵背蒼狼', hp:56, atk:17, def:4, bodyId:'body_wolf',     weight:45 }
+  ],
+  abyss: [
+    { name:'一階赤瞳妖豹', hp:120, atk:28, def:10, bodyId:'body_beast', weight:100 }
+  ]
+};
+
+const MINE_BUG = { name:'黑石小礦蟲', hp:28, atk:7, def:3, bodyId:'body_bug' };
+
+/* ==================== 6. 八大生活技能與子分頁設定 ==================== */
+const SKILL_META = {
+  farming:   { id:'farming',   name:'耕種術', bonus:'LV越高越難升，但提高收成產量、掉落「本作物種子」機率與高品級作物機率' },
+  gathering: { id:'gathering', name:'採摘術', bonus:'LV越高越難升，但提高採得草藥成功率（減少空手）與八階高品級藥材機率' },
+  hunting:   { id:'hunting',   name:'狩獵術', bonus:'LV越高越難升，但提高1小時搜尋找怪率、首擊傷害與逃跑成功率' },
+  butchery:  { id:'butchery',  name:'屠宰術', bonus:'LV越高越難升，但提高分解出肉與獸皮數量、加快速度並提高八階珍寶完整取出率' },
+  cooking:   { id:'cooking',   name:'廚藝',   bonus:'LV越高越難升，但提高熟食八階品級（放大食肉/食菜屬性加成）與雙份佳餚機率' },
+  alchemy:   { id:'alchemy',   name:'藥理術', bonus:'LV越高越難升，但煉製傷藥縮減更多傷勢康復日數，並提高成藥品級與雙份機率' },
+  smithing:  { id:'smithing',  name:'鍛造術', bonus:'LV越高越難升，但提高採礦出粗鐵率、打造高品金屬兵器及精修耐久回復量' },
+  carpentry: { id:'carpentry', name:'木工術', bonus:'LV越高越難升，但提高伐木出材與硬木率、製作高負重背簍及精修耐久回復量' }
+};
+
+const LIFE_SUBTABS = [
+  { id:'farm',     label:'🌾 耕種' },
+  { id:'mountain', label:'⛰️ 上山：狩獵／採摘' },
+  { id:'wood',     label:'🪓 伐木' },
+  { id:'mine',     label:'⛏️ 採礦' },
+  { id:'butcher',  label:'🔪 屠宰' },
+  { id:'dry',      label:'🌬️ 風乾架' },
+  { id:'cook',     label:'🍳 廚藝' },
+  { id:'alchemy',  label:'⚗️ 藥理' },
+  { id:'craft',    label:'🔨 鍛造木工' },
+  { id:'shop',     label:'🏪 青石村坊市' }
+];
+
+const SHOP_SUBTABS = [
+  { id:'grain',  label:'🍚 糧鋪・茶肆' },
+  { id:'smith',  label:'🔨 張鐵匠鋪' },
+  { id:'clinic', label:'🏥 回春堂' },
+  { id:'hunter', label:'🏹 獵戶山貨鋪' },
+  { id:'gem',    label:'🌿 珍寶閣' },
+  { id:'black',  label:'🕯️ 地下黑市(未開放)' }
+];
+
+const MICRO_STEP_DEFS = {
+  farm_patrol: { id:'farm_patrol', name:'🌾 農田巡理（自動收割/放種子/淋水/除草/驅蟲，各10分）', defaultMins:10, minMins:10, fixed:true },
+  eat_drink:   { id:'eat_drink',   name:'🍚 飲水用膳（山泉裝滿水袋飲水＋享用熟食/乾糧/肉乾菜乾）', defaultMins:5, minMins:5, fixed:true },
+  dry_prep:    { id:'dry_prep',    name:'🌬️ 風乾架掛曬（挑新鮮肉/菜上風乾架，動手1小時＋風乾1日）', defaultMins:60, minMins:60, fixed:true },
+  cook_batch:  { id:'cook_batch',  name:'🍳 生火煮食烹調（將新鮮食材逐份煮熟儲起）', defaultMins:10, minMins:5, fixed:true },
+  butcher_one: { id:'butcher_one', name:'🔪 屠宰分解屍體（自動換剝皮刀分解1具新鮮屍體）', defaultMins:10, minMins:10, fixed:true },
+  mountain_go: { id:'mountain_go', name:'⛰️ 上山狩獵／採摘（1小時搜尋＋自動打怪＋採藥）', defaultMins:60, minMins:60, fixed:true },
+  woodcut_trip:{ id:'woodcut_trip',name:'🪓 青石山林伐木斬樹（自動換柴刀/伐木斧，滿載自動返屋企）', defaultMins:20, minMins:10, fixed:false },
+  mining_trip: { id:'mining_trip', name:'⛏️ 黑石礦山揮鎬採礦（自動換粗鐵鎬，滿載自動返屋企）', defaultMins:20, minMins:10, fixed:false },
+  meditate:    { id:'meditate',    name:'🧘 打坐修煉（最少60分鐘，飢渴<10會先提示吃喝補滿）', defaultMins:60, minMins:60, fixed:false },
+  rest:        { id:'rest',        name:'🛌 靜臥調息（回復精力與加快療傷）', defaultMins:30, minMins:15, fixed:false }
+};
+
+const FLAVOR_EVENTS = [
+  { prob:0.25, text:'🍃 山間清風拂面，呼吸吐納順暢了幾分。', fn:()=>{} },
+  { prob:0.20, text:'🪙 路邊草叢閃過微光，順手執到 2 文散碎銅錢！', fn:()=>{ S.copper += 2; addLog('🪙 途中偶遇路邊遺落的 2 文銅錢！', 'c-gold'); } },
+  { prob:0.20, text:'🌿 路旁岩縫長出一株野生止血草，順手採入背囊。', fn:()=>{ addInvItem('herb_1', 1, 0); addLog('🌿 途中順手採到 1 株【凡品・止血草】！', 'c-jade'); } },
+  { prob:0.20, text:'💧 山壁石縫滲出清涼山泉，抿了一口解渴（口渴 +4）。', fn:()=>{ S.thirst = Math.min(100, r2(S.thirst + 4)); } },
+  { prob:0.15, text:'✨ 心神忽然澄明，對天地靈氣感應敏銳了些許（修為 +0.03%）。', fn:()=>{ gainCultivationPct(0.03); } }
+];
+
+/* ==================== 7. 存檔狀態結構 ==================== */
+const SAVE_KEY = 'mortal_xianxia_life_v6_clean';
+let activeTab = 'char';
+let activeLifeSub = 'farm';
+let activeShopSub = 'grain';
+let weather = { text:'☀️ 晴朗微風', rain:false, heat:false };
+let pendingFoodId = null;
+let dayTracker = null;
+
+function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+function getHKDate(ms) {
+  return new Date(ms).toLocaleDateString('zh-HK', { timeZone:'Asia/Hong_Kong' });
+}
+function getHKTime(ms) {
+  return new Date(ms).toLocaleTimeString('zh-HK', { timeZone:'Asia/Hong_Kong', hour12:false });
+}
+
+function makeToolInst(defId, dur=100, loc='bag', custom=null) {
+  return {
+    uid: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    defId, dur, bonusAtk:0, loc, custom
+  };
+}
+
+function getEqSpec(inst) {
+  if (inst.custom) return inst.custom;
+  return TOOL_DEFS[inst.defId];
+}
+
+function makeStepItem(type, mins) {
+  const def = MICRO_STEP_DEFS[type] || MICRO_STEP_DEFS.meditate;
+  return {
+    uid: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    type,
+    mins: Math.max(def.minMins, mins || def.defaultMins)
+  };
+}
+
+function createFreshState() {
+  const now = Date.now();
+  const defaultQueue = [
+    makeStepItem('eat_drink', 5),
+    makeStepItem('farm_patrol', 10),
+    makeStepItem('mountain_go', 60),
+    makeStepItem('butcher_one', 10),
+    makeStepItem('dry_prep', 60),
+    makeStepItem('cook_batch', 10),
+    makeStepItem('eat_drink', 5),
+    makeStepItem('meditate', 120)
+  ];
+
+  return {
+    created: false,
+    bornMs: now,
+    lastSimMs: now,
+    offsetMs: 0,
+    timeSpeed: 1,
+    realmIdx: 0,
+    layerIdx: 0,
+    cultPct: 0,
+    milestoneIdx: 0,
+    expScale: 1.0,
+    str: 3.00, agi: 3.00, con: 3.00, spi: 3.00,
+    hp: 80, hunger: 80, thirst: 80, energy: 100,
+    copper: 35,
+    loc: 'home',
+    dayStr: getHKDate(now),
+    meals: { b:false, l:false, d:false },
+    recentFood: { id:null, atMs:0 },
+    injury: null,
+    task: null,
+    pausedTask: null,
+    lastFlavorAt: 0,
+    autoSchedule: false,
+    loopQueue: true,
+    stepIdx: 0,
+    stepQueue: defaultQueue,
+    retreatHpPct: 45,
+    autoEatFood: 'ration_cake',
+    waterSips: 3,
+    skills: {
+      farming:   { lv:1, pct:0 },
+      gathering: { lv:1, pct:0 },
+      hunting:   { lv:1, pct:0 },
+      butchery:  { lv:1, pct:0 },
+      cooking:   { lv:1, pct:0 },
+      alchemy:   { lv:1, pct:0 },
+      smithing:  { lv:1, pct:0 },
+      carpentry: { lv:1, pct:0 }
+    },
+    toolList: [
+      makeToolInst('knife_wood', 85, 'eq_main'),
+      makeToolInst('skin_knife', 85, 'eq_sub'),
+      makeToolInst('cloth_linen',90, 'eq_body'),
+      makeToolInst('boots_straw',90, 'eq_boots'),
+      makeToolInst('basket_sml', 90, 'eq_back'),
+      makeToolInst('hoe_small',  85, 'chest'),
+      makeToolInst('herb_spade', 90, 'chest')
+    ],
+    inv: {
+      water_bag: 1,
+      ration_cake: 9,
+      seed_veggie: 2,
+      seed_herb_1: 1
+    },
+    chest: {
+      wood_mat: 2
+    },
+    freshBatches: [],
+    dryingRack: [],
+    itemGrades: {},
+    treasures: [],
+    plots: [
+      { open:true,  targetSeed:'seed_veggie', seed:'veggie', hrs:14, wet:true,  weeds:false, pests:false },
+      { open:true,  targetSeed:'seed_herb_1', seed:null,     hrs:0,  wet:false, weeds:false, pests:false },
+      { open:false, targetSeed:'seed_radish', seed:null,     hrs:0,  wet:false, weeds:false, pests:false, unlockCost:90 },
+      { open:false, targetSeed:'seed_herb_3', seed:null,     hrs:0,  wet:false, weeds:false, pests:false, unlockCost:240 }
+    ],
+    logs: []
+  };
+}
+
+let S = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      const base = createFreshState();
+      const merged = Object.assign(base, p);
+      if (!Array.isArray(merged.stepQueue) || !merged.stepQueue.length) merged.stepQueue = base.stepQueue;
+      if (!Array.isArray(merged.freshBatches)) merged.freshBatches = [];
+      if (!Array.isArray(merged.dryingRack)) merged.dryingRack = [];
+      if (!Array.isArray(merged.toolList) || !merged.toolList.length) merged.toolList = base.toolList;
+      if (!Array.isArray(merged.plots) || !merged.plots.length) merged.plots = base.plots;
+      merged.inv = Object.assign({}, base.inv, p.inv || {});
+      merged.chest = Object.assign({}, base.chest, p.chest || {});
+      merged.skills = Object.assign({}, base.skills, p.skills || {});
+      return merged;
+    }
+  } catch(e) {
+    console.warn('存檔讀取異常，已改用初始狀態：', e);
+  }
+  return createFreshState();
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+function simNow() {
+  return Date.now() + (S.offsetMs || 0);
+}
+
+/* ==================== 8. 基礎屬性、裝備加成與負重計算 ==================== */
+function getRealmLabel() {
+  const r = REALMS[S.realmIdx] || REALMS[REALMS.length - 1];
+  const l = r.layers[Math.min(S.layerIdx, r.layers.length - 1)];
+  return `${r.name} ${l}`;
+}
+
+function getEquipBonuses() {
+  let atk = 0, def = 0, carry = 0, agi = 0, spi = 0;
+  S.toolList.forEach(t => {
+    if (t.loc && t.loc.startsWith('eq_') && t.dur > 0) {
+      const sp = getEqSpec(t);
+      if (sp) {
+        const eff = t.dur < 25 ? 0.6 : 1.0;
+        atk += ((sp.atk || 0) + (t.bonusAtk || 0)) * eff;
+        def += (sp.def || 0) * eff;
+        carry += (sp.carry || 0);
+        if (sp.role && sp.role.includes('agi')) agi += 0.5;
+        if (sp.role && sp.role.includes('spi')) spi += 0.5;
+      }
+    }
+  });
+  return { atk: r2(atk), def: r2(def), carry: r2(carry), agi: r2(agi), spi: r2(spi) };
+}
+
+function maxHp() {
+  return Math.round(50 + S.con * 10 + S.realmIdx * 45 + S.layerIdx * 6);
+}
+
+function maxWeight() {
+  const eq = getEquipBonuses();
+  return r2(20 + S.str * 5 + eq.carry);
+}
+
+function maxWaterSips() {
+  return (S.inv.water_bag || 0) * 3;
+}
+
+function curWeight() {
+  let w = 0;
+  for (const [k, q] of Object.entries(S.inv)) {
+    if (q > 0 && ITEMS[k]) {
+      if (k === 'water_bag') {
+        const maxSips = Math.max(1, q * 3);
+        const curSips = Math.min(S.waterSips || 0, maxSips);
+        w += 0.4 * q + (curSips / 3) * 1.1;
+      } else w += ITEMS[k].w * q;
+    }
+  }
+  S.toolList.forEach(t => {
+    if (t.loc !== 'chest') {
+      const sp = getEqSpec(t);
+      if (sp) w += (sp.w || 1.0);
+    }
+  });
+  return r2(w);
+}
+
+function curChestWeight() {
+  let w = 0;
+  for (const [k, q] of Object.entries(S.chest)) {
+    if (q > 0 && ITEMS[k]) w += ITEMS[k].w * q;
+  }
+  S.toolList.forEach(t => {
+    if (t.loc === 'chest') {
+      const sp = getEqSpec(t);
+      if (sp) w += (sp.w || 1.0);
+    }
+  });
+  return r2(w);
+}
+
+/* ==================== 保鮮期追蹤（屍體2日 / 生肉2日 / 蔬菜5日） ==================== */
+function getFreshKind(itemId) {
+  const it = ITEMS[itemId];
+  if (!it) return null;
+  if (it.cat === 'body') return { kind:'body', shelfHrs: CARCASS_SHELF_HRS, label:'屍體(限2日)' };
+  if (it.cat === 'raw_meat') return { kind:'raw_meat', shelfHrs: RAW_MEAT_SHELF_HRS, label:'生肉(限2日)' };
+  if (it.cat === 'raw_food') return { kind:'veggie', shelfHrs: VEGGIE_SHELF_HRS, label:'蔬菜(限5日)' };
+  return null;
+}
+
+function registerFreshBatch(itemId, qty) {
+  const meta = getFreshKind(itemId);
+  if (!meta || qty <= 0) return;
+  S.freshBatches.push({
+    id: 'fb_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+    itemId,
+    qty,
+    createdMs: simNow(),
+    shelfHrs: meta.shelfHrs
+  });
+}
+
+function consumeFreshBatch(itemId, qty) {
+  const meta = getFreshKind(itemId);
+  if (!meta) return true;
+  const now = simNow();
+  const validBatches = S.freshBatches.filter(b => b.itemId === itemId && ((now - b.createdMs) / 3600000) < b.shelfHrs);
+  const totalFresh = validBatches.reduce((sum, b) => sum + b.qty, 0);
+  if (totalFresh < qty) return false;
+
+  let need = qty;
+  for (let i = 0; i < S.freshBatches.length && need > 0; i++) {
+    const b = S.freshBatches[i];
+    if (b.itemId === itemId && ((now - b.createdMs) / 3600000) < b.shelfHrs) {
+      const take = Math.min(b.qty, need);
+      b.qty -= take;
+      need -= take;
+    }
+  }
+  S.freshBatches = S.freshBatches.filter(b => b.qty > 0);
+  return true;
+}
+
+function getFreshStatusSummary(itemId) {
+  const meta = getFreshKind(itemId);
+  if (!meta) return null;
+  const totalQty = (S.inv[itemId] || 0) + (S.chest[itemId] || 0);
+  if (totalQty <= 0) return null;
+  const now = simNow();
+  const batches = S.freshBatches.filter(b => b.itemId === itemId && b.qty > 0);
+  const freshQty = batches
+    .filter(b => ((now - b.createdMs) / 3600000) < b.shelfHrs)
+    .reduce((s, b) => s + b.qty, 0);
+  const spoiledQty = Math.max(0, totalQty - freshQty);
+
+  const activeBatch = batches
+    .map(b => ({ remHrs: r2(b.shelfHrs - (now - b.createdMs) / 3600000) }))
+    .filter(x => x.remHrs > 0)
+    .sort((a, b) => a.remHrs - b.remHrs)[0];
+
+  let remStr = '';
+  if (activeBatch) {
+    const d = Math.floor(activeBatch.remHrs / 24);
+    const h = Math.floor(activeBatch.remHrs % 24);
+    remStr = d > 0 ? `新鮮剩 ${d}日${h}小時` : `新鮮剩 ${Math.max(0.1, activeBatch.remHrs).toFixed(1)}小時`;
+  }
+  return { freshQty, spoiledQty, remStr, label: meta.label };
+}
+
+function addInvItem(id, qty, gradeIdx=null) {
+  S.inv[id] = (S.inv[id] || 0) + qty;
+  registerFreshBatch(id, qty);
+  if (gradeIdx !== null && gradeIdx > 0) {
+    S.itemGrades[id] = Math.max(S.itemGrades[id] || 0, gradeIdx);
+  }
+  if (dayTracker && qty > 0 && ITEMS[id]) {
+    dayTracker.itemsGained[ITEMS[id].name] = (dayTracker.itemsGained[ITEMS[id].name] || 0) + qty;
+  }
+}
+
+function autoReturnHomeIfOverloaded() {
+  if (S.loc === 'home') return false;
+  const cw = curWeight();
+  const mw = maxWeight();
+  if (cw >= mw * 0.95 || cw > mw) {
+    addLog(`🎒 隨身負重已達 ${cw.toFixed(1)} / ${mw.toFixed(1)} 斤，自動返青石鎮外茅屋卸貨！`, 'c-sky');
+    S.loc = 'home';
+    doQuickStoreMats(true);
+    return true;
+  }
+  return false;
+}
+
+function isStarvingOrDehydrated() {
+  return S.hunger <= 0 || S.thirst <= 0;
+}
+
+function checkStarveLock(actionTitle) {
+  if (!isStarvingOrDehydrated()) return false;
+  addLog(`⚠️ 你目前處於【飢渴虛脫】狀態（飽食:${Math.round(S.hunger)} 口渴:${Math.round(S.thirst)}），乜都做唔到，無法進行「${actionTitle}」！請先飲水、食嘢，或去青石村坊市買粗糧。`, 'c-red');
+  return true;
+}
+
+function skillLv(id) { return (S.skills[id] && S.skills[id].lv) || 1; }
+function skillPct(id) { return (S.skills[id] && S.skills[id].pct) || 0; }
+
+function addSkillXp(id, baseGain) {
+  const sk = S.skills[id];
+  if (!sk) return;
+  // 慢節奏匠心曲線：單次基礎熟練度收斂至約 0.50%~2.80%，且每升 1 級難度倍增 ×1.85
+  const lvScale = Math.pow(1.85, sk.lv - 1);
+  const pctGain = Math.max(0.05, r2((baseGain * 0.18) / lvScale));
+  sk.pct = r2(sk.pct + pctGain);
+  while (sk.pct >= 100) {
+    sk.pct = r2(sk.pct - 100);
+    sk.lv += 1;
+    addLog(`🎊 經年累月磨練！【${SKILL_META[id].name}】終於突破至 Lv.${sk.lv}！`, 'c-jade');
+    if (dayTracker) dayTracker.skillUps.push(`${SKILL_META[id].name} Lv.${sk.lv}`);
+  }
+}
+
+function rollGradeBySkill(lv, maxCap=7) {
+  const bonus = Math.max(0, lv - 1) * 0.055;
+  let g = 0;
+  for (let i = 1; i <= maxCap; i++) {
+    const baseProb = Math.max(0.002, 0.24 / Math.pow(2.15, i - 1));
+    if (Math.random() < Math.min(0.65, baseProb + bonus / i)) g = i;
+    else break;
+  }
+  return g;
+}
+
+function calcTravelMins(dest) {
+  if (S.loc === dest) return 0;
+  const base = Math.max(1, LOCATIONS[dest].baseMin || LOCATIONS[S.loc].baseMin || 1);
+  const wRatio = curWeight() / Math.max(1, maxWeight());
+  const overPenalty = wRatio > 1 ? Math.ceil((wRatio - 1) * 4) : 0;
+  const agiReduce = (S.agi + getEquipBonuses().agi) >= 12 ? 0.8 : 1.0;
+  return Math.max(1, Math.round((base + overPenalty) * agiReduce));
+}
+
+function addLog(msg, cls='') {
+  const t = getHKTime(simNow());
+  S.logs.unshift({ t, msg, cls });
+  if (S.logs.length > 100) S.logs.pop();
+  const box = document.getElementById('logBox');
+  if (box) {
+    box.innerHTML = S.logs.map(l => `<div class="log-item"><span class="log-t">[${l.t}]</span><span class="${l.cls}">${l.msg}</span></div>`).join('');
+  }
+}
+
+/* ==================== 9. 實時模擬、飢渴中斷與行動完成結算 ==================== */
+function startDayTracker() {
+  dayTracker = {
+    startCult: S.cultPct,
+    startRealm: getRealmLabel(),
+    startCopper: S.copper,
+    startStats: { str:S.str, agi:S.agi, con:S.con, spi:S.spi },
+    itemsGained: {},
+    skillUps: [],
+    events: []
+  };
+}
+
+function stepSimulation(deltaMs) {
+  if (deltaMs <= 0) return;
+  const hrs = deltaMs / 3600000;
+  const days = hrs / 24;
+
+  const dStr = getHKDate(simNow());
+  if (dStr !== S.dayStr) {
+    S.dayStr = dStr;
+    S.meals = { b:false, l:false, d:false };
+    addLog('🌅 新一日到來，三餐規律已重置，記得按時進食飲水。', 'c-sky');
+  }
+
+  const now = simNow();
+  S.freshBatches.forEach(b => {
+    if (!b.notifiedSpoil && b.qty > 0 && ((now - b.createdMs) / 3600000) >= b.shelfHrs) {
+      b.notifiedSpoil = true;
+      const itName = ITEMS[b.itemId] ? ITEMS[b.itemId].name : b.itemId;
+      addLog(`🥀 保鮮到期：【${itName}】已變壞！無法再分解或烹調，坊市回收價亦會大幅降低。`, 'c-red');
+    }
+  });
+
+  let rackChanged = false;
+  S.dryingRack.forEach(dr => {
+    if (!dr.ready && now >= dr.cureDoneMs) {
+      dr.ready = true;
+      rackChanged = true;
+      addLog(`🌬️ 風乾架晾曬完成（1日）：【${ITEMS[dr.outId].name}】x${dr.qty} 已風乾成無限期保存乾貨，可前往收取！`, 'c-jade');
+    }
+  });
+  if (rackChanged && dayTracker) dayTracker.events.push('風乾架有新乾貨完成');
+
+  if (Math.random() < hrs * 0.14) {
+    const pool = [
+      { text:'☀️ 晴朗微風', rain:false, heat:false },
+      { text:'🌦️ 細雨濛濛(潤田)', rain:true, heat:false },
+      { text:'🔥 烈日當空(耗水增)', rain:false, heat:true },
+      { text:'☁️ 陰雲涼爽', rain:false, heat:false }
+    ];
+    weather = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  const isMeditating = S.task && S.task.type === 'meditate';
+  const medMult = isMeditating ? 0.5 : 1.0;
+  const heatMult = weather.heat ? 1.25 : 1.0;
+  S.hunger = Math.max(0, r2(S.hunger - 4.16 * hrs * medMult));
+  S.thirst = Math.max(0, r2(S.thirst - 5.20 * hrs * medMult * heatMult));
+
+  if (S.task && isStarvingOrDehydrated() && !['drink','eat','travel'].includes(S.task.type)) {
+    const t = S.task;
+    S.task = null;
+    if (t.type === 'hunt') {
+      addLog(`⚠️ 野外狩獵途中飽食或口渴歸零！體力不支被迫強制取消【${t.label}】！`, 'c-red');
+      if (dayTracker) dayTracker.events.push('狩獵因飢渴強制取消');
+    } else {
+      const remMs = Math.max(1000, t.endMs - simNow());
+      S.pausedTask = { type: t.type, label: t.label, remMs, data: t.data || {} };
+      addLog(`⏸️ 飽食或口渴歸零！已暫時停止【${t.label}】並保留剩餘進度（剩 ${Math.ceil(remMs/60000)} 分鐘），請先飲食補滿！`, 'c-gold');
+    }
+  }
+
+  if (S.hunger >= 55 && S.thirst >= 55 && !S.injury && S.hp < maxHp()) {
+    S.hp = Math.min(maxHp(), r2(S.hp + 6 * hrs));
+  }
+
+  if (S.injury) {
+    const recSpeed = (S.task && S.task.type === 'rest') ? 1.6 : 1.0;
+    S.injury.days = r2(S.injury.days - days * recSpeed);
+    if (S.injury.days <= 0) {
+      addLog(`💚 傷勢【${S.injury.name}】已完全康復！`, 'c-jade');
+      S.injury = null;
+    }
+  }
+
+  const farmSpeed = 1 + (skillLv('farming') - 1) * 0.05;
+  S.plots.forEach((pl, idx) => {
+    if (pl.open && pl.seed) {
+      if (weather.rain) pl.wet = true;
+      if (Math.random() < hrs * 0.045) pl.weeds = true;
+      if (!pl.pests && Math.random() < hrs * 0.032) {
+        pl.pests = true;
+        addLog(`🐛 警示：第 ${idx+1} 號田生蟲了！請盡快驅蟲以免影響作物生長。`, 'c-red');
+      }
+      const rate = (pl.wet ? 1.15 : 0.70) * (pl.weeds ? 0.75 : 1.0) * (pl.pests ? 0.45 : 1.0) * farmSpeed;
+      pl.hrs = r2(pl.hrs + hrs * rate);
+      if (!weather.rain && Math.random() < hrs * 0.12) pl.wet = false;
+    }
+  });
+
+  if (S.task && ['travel','mine','woodcut','meditate','gather'].includes(S.task.type)) {
+    if (simNow() - S.lastFlavorAt > 25000) {
+      S.lastFlavorAt = simNow();
+      const ev = FLAVOR_EVENTS[Math.floor(Math.random() * FLAVOR_EVENTS.length)];
+      if (Math.random() < ev.prob) {
+        ev.fn();
+        const flEl = document.getElementById('actionFlavor');
+        if (flEl) flEl.textContent = ev.text;
+      }
+    }
+  }
+
+  if (S.task && simNow() >= S.task.endMs) {
+    completeTask();
+  }
+
+  if (!S.task) {
+    autoReturnHomeIfOverloaded();
+  }
+
+  if (S.autoSchedule && !S.task) {
+    executeMicroStepQueue();
+  }
+}
+
+function fastForwardMins(mins) {
+  let remMs = Math.round(mins * 60000);
+  while (remMs > 0) {
+    let chunk = Math.min(remMs, 5 * 60000);
+    if (S.task) {
+      const toEnd = Math.max(100, S.task.endMs - simNow());
+      if (toEnd < chunk) chunk = toEnd;
+    }
+    S.offsetMs += chunk;
+    stepSimulation(chunk);
+    remMs -= chunk;
+  }
+  S.lastSimMs = simNow();
+  saveState();
+  renderAll();
+}
+
+function simulateStepQueueRun(minsToSim=1440) {
+  startDayTracker();
+  addLog(`⏩ 開始模擬推演今日生活微步驟行程（共 ${Math.round(minsToSim/60)} 小時）...`, 'c-gold');
+  const prevAuto = S.autoSchedule;
+  S.autoSchedule = true;
+  fastForwardMins(minsToSim);
+  S.autoSchedule = prevAuto;
+  showDailySummaryModal();
+}
+
+function startAction(type, label, mins, data={}) {
+  if (S.task) {
+    addLog('⏳ 手頭仲有工作進行中，請先等完成或中斷目前行動。', 'c-gold');
+    return false;
+  }
+  const now = simNow();
+  S.task = { type, label, startMs: now, endMs: now + mins * 60000, data };
+  S.lastFlavorAt = now;
+  const flEl = document.getElementById('actionFlavor');
+  if (flEl) flEl.textContent = `⏳ 正在專注進行：${label}...`;
+  updateHeader();
+  return true;
+}
+
+function resumePausedTask() {
+  if (!S.pausedTask || S.task) return;
+  const p = S.pausedTask;
+  if (isStarvingOrDehydrated()) {
+    addLog('⚠️ 飽食或口渴仍為 0，無法繼續暫停的工作，請先飲水進食！', 'c-red');
+    return;
+  }
+  if (p.type === 'meditate' && (S.hunger < 10 || S.thirst < 10)) {
+    addLog('⚠️ 飽食度或口渴度少於 10，請先吃喝補滿先可以繼續打坐！', 'c-gold');
+    return;
+  }
+  S.pausedTask = null;
+  const now = simNow();
+  S.task = { type: p.type, label: p.label, startMs: now, endMs: now + p.remMs, data: p.data || {} };
+  addLog(`▶️ 已恢復繼續之前暫停的工作：【${p.label}】！`, 'c-jade');
+  saveState(); renderAll();
+}
+
+function completeTask() {
+  const t = S.task;
+  if (!t) return;
+  S.task = null;
+  const d = t.data || {};
+
+  if (t.type === 'drink') {
+    S.thirst = Math.min(100, r2(S.thirst + 50));
+    addLog(`💧 飲完一口山泉水（10秒），口渴度 +50（水袋剩餘 ${S.waterSips}/${maxWaterSips()} 次）。`, 'c-sky');
+  }
+  else if (t.type === 'cook') {
+    const raw = ITEMS[d.rawId];
+    const cookId = raw.cookTo;
+    const cLv = skillLv('cooking');
+    const grade = rollGradeBySkill(cLv, 7);
+    const extraDish = (Math.random() < Math.min(0.35, (cLv - 1) * 0.05)) ? 1 : 0;
+    const totalOut = 1 + extraDish;
+    addInvItem(cookId, totalOut, grade);
+    addSkillXp('cooking', 12);
+    addLog(`🔥 爐灶烹調完成！獲得【${GRADES[grade].name}・${ITEMS[cookId].name}】x${totalOut}${extraDish?'（廚藝精湛多出1份！）':''}。`, 'c-gold');
+  }
+  else if (t.type === 'dry_prep') {
+    const now = simNow();
+    S.dryingRack.push({
+      id: 'dr_' + now + '_' + Math.random().toString(36).slice(2,6),
+      itemId: d.itemId,
+      outId: d.outId,
+      qty: d.qty,
+      startDryMs: now,
+      cureDoneMs: now + DRY_CURE_HRS * 3600000,
+      ready: false
+    });
+    addLog(`🌬️ 動手1小時完成！已將新鮮【${ITEMS[d.itemId].name}】x${d.qty} 掛上風乾架，需風乾 1 日(24h)成無限期【${ITEMS[d.outId].name}】（無技能經驗，加成與售價少40%）。`, 'c-sky');
+  }
+  else if (t.type === 'eat') {
+    resolveEating(d.foodId);
+  }
+  else if (t.type === 'travel') {
+    S.loc = d.dest;
+    addLog(`👣 已抵達【${LOCATIONS[d.dest].name}】。`, 'c-sky');
+  }
+  else if (t.type === 'meditate') {
+    const hrs = (d.mins || 60) / 60;
+    const baseHourGain = 0.10 + Math.random() * 0.70;
+    const spiMult = 1 + Math.max(0, S.spi - 3) * 0.025;
+    const weatherMult = weather.rain ? 1.08 : 1.0;
+    const hungerPenalty = (S.hunger < 15 || S.thirst < 15) ? 0.4 : 1.0;
+    const injPenalty = S.injury ? 0.5 : 1.0;
+
+    const gainPct = r2(baseHourGain * hrs * spiMult * weatherMult * mealMult() * hungerPenalty * injPenalty);
+    S.energy = Math.min(100, r2(S.energy + hrs * 15));
+    gainCultivationPct(gainPct);
+    addLog(`🧘 打坐吐納 ${d.mins} 分鐘（飢渴消耗減半），修為提升 +${gainPct.toFixed(2)}%！`, 'c-violet');
+  }
+  else if (t.type === 'farm_act') {
+    resolveFarmMicroAction(d.plotIdx, d.subAct, d.seedId);
+  }
+  else if (t.type === 'gather') {
+    resolveGatheringOutcome(d.loc);
+  }
+  else if (t.type === 'woodcut') {
+    const tool = getEquippedTool('main');
+    wearTool(tool, 4 + Math.random() * 3);
+    addSkillXp('carpentry', 12);
+    const cpLv = skillLv('carpentry');
+    const qty = 1 + (Math.random() < Math.min(0.65, 0.20 + (cpLv - 1) * 0.07) ? 1 : 0);
+    addInvItem('wood_mat', qty);
+    let extra = '';
+    const hardProb = Math.min(0.60, ((tool && tool.defId === 'axe_iron') ? 0.30 : 0.12) + (cpLv - 1) * 0.06);
+    if (Math.random() < hardProb) {
+      addInvItem('hard_wood', 1);
+      extra = '、堅韌硬木 x1';
+    }
+    addLog(`🪓 青石山林伐木完成！獲得普通木材 x${qty}${extra}（負重 ${curWeight().toFixed(1)}/${maxWeight().toFixed(1)} 斤）。`, 'c-jade');
+    autoReturnHomeIfOverloaded();
+  }
+  else if (t.type === 'mining') {
+    resolveMiningOutcome();
+    autoReturnHomeIfOverloaded();
+  }
+  else if (t.type === 'butcher') {
+    resolveButchering(d.bodyId);
+  }
+  else if (t.type === 'hunt') {
+    resolveAutoHuntAfterSearch(d.loc, !!d.alsoGather);
+    autoReturnHomeIfOverloaded();
+  }
+  else if (t.type === 'rest') {
+    S.energy = Math.min(100, r2(S.energy + 35));
+    S.hp = Math.min(maxHp(), r2(S.hp + 15));
+    addLog('🛌 靜臥調息一番，精力與氣血有所恢復。', 'c-jade');
+  }
+}
+
+/* ==================== 10. 境界突破、飲水、進食與風乾操作 ==================== */
+function gainCultivationPct(addPct) {
+  if (addPct <= 0) return;
+  const effPct = r2(addPct / S.expScale);
+  S.cultPct = r2(S.cultPct + effPct);
+
+  const nextMilestone = (S.milestoneIdx + 1) * 25;
+  if (S.cultPct >= nextMilestone && S.cultPct < 100) {
+    S.milestoneIdx += 1;
+    S.expScale = r2(S.expScale * 1.15);
+    addLog(`✨ 修為邁過 ${nextMilestone}% 小瓶頸，氣海更凝實，往後修煉門檻微調為 ×${S.expScale.toFixed(2)}。`, 'c-sky');
+  }
+
+  while (S.cultPct >= 100) {
+    S.cultPct = r2(S.cultPct - 100);
+    S.milestoneIdx = 0;
+    const curR = REALMS[S.realmIdx];
+    if (S.layerIdx + 1 < curR.layers.length) {
+      S.layerIdx += 1;
+      S.expScale = r2(S.expScale * 1.25);
+    } else if (S.realmIdx + 1 < REALMS.length) {
+      S.realmIdx += 1;
+      S.layerIdx = 0;
+      S.expScale = r2(S.expScale * 2.10);
+      addLog(`⚡ 靈氣衝關成功！你正式踏入【${getRealmLabel()}】，壽元與體魄大增！`, 'c-gold');
+    } else {
+      S.cultPct = 100;
+      break;
+    }
+    S.str = r2(S.str + 0.35); S.agi = r2(S.agi + 0.35);
+    S.con = r2(S.con + 0.45); S.spi = r2(S.spi + 0.45);
+    S.hp = maxHp();
+    addLog(`🎉 境界突破！【${getRealmLabel()}】達成！全屬性提升，氣血全滿！`, 'c-gold');
+  }
+}
+
+function mealMult() {
+  const c = (S.meals.b?1:0) + (S.meals.l?1:0) + (S.meals.d?1:0);
+  if (c === 3) return 1.15;
+  if (c === 2) return 1.05;
+  return 0.90;
+}
+
+function checkMealSlot() {
+  const h = new Date(simNow()).toLocaleString('en-US', { timeZone:'Asia/Hong_Kong', hour:'numeric', hour12:false });
+  const hr = parseInt(h, 10);
+  if (hr >= 6 && hr < 10 && !S.meals.b) { S.meals.b = true; addLog('🌅 按時享用早餐，精神飽滿。', 'c-jade'); }
+  else if (hr >= 11 && hr < 15 && !S.meals.l) { S.meals.l = true; addLog('☀️ 按時享用午餐，氣血充盈。', 'c-jade'); }
+  else if (hr >= 17 && hr < 21 && !S.meals.d) { S.meals.d = true; addLog('🌙 按時享用晚餐，三餐規律益於修行。', 'c-jade'); }
+}
+
+function doRefillWater() {
+  if (S.loc !== 'home') {
+    addLog('⛲ 只有返到【青石鎮外茅屋】，門口先有山泉水可以免費裝滿水袋。', 'c-gold');
+    return;
+  }
+  const bagCount = S.inv.water_bag || 0;
+  if (bagCount <= 0) {
+    addLog('❌ 你身上無牛皮水袋，請先去青石村坊市糧鋪買返個。', 'c-red');
+    return;
+  }
+  S.waterSips = maxWaterSips();
+  addLog(`⛲ 你喺茅屋門口清澈山泉邊將 ${bagCount} 個牛皮水袋全部裝滿清水（${S.waterSips}/${maxWaterSips()}次）！`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doDrink() {
+  if ((S.inv.water_bag || 0) <= 0) { addLog('❌ 身上無水袋，請返屋企或去坊市買水袋。', 'c-red'); return; }
+  S.waterSips = Math.min(S.waterSips, maxWaterSips());
+  if (S.waterSips <= 0) {
+    if (S.loc === 'home') {
+      doRefillWater();
+    } else {
+      addLog('💧 水袋已經飲乾！請返到青石鎮外茅屋門口山泉免費裝滿。', 'c-red');
+      return;
+    }
+  }
+  S.waterSips -= 1;
+  startAction('drink', '飲用山泉水 (10秒)', 10/60);
+  saveState(); renderAll();
+}
+
+function getFoodCooldownMins(foodId) {
+  if (!S.recentFood || S.recentFood.id !== foodId) return 0;
+  const elapsedMins = (simNow() - S.recentFood.atMs) / 60000;
+  return Math.max(0, Math.ceil(60 - elapsedMins));
+}
+
+function requestEatFood(foodId, skipWarn=false) {
+  const it = ITEMS[foodId];
+  if (!it || (S.inv[foodId] || 0) <= 0) return;
+
+  if (getFreshKind(foodId)) {
+    const fs = getFreshStatusSummary(foodId);
+    if (fs && fs.freshQty <= 0) {
+      addLog(`🥀 【${it.name}】已經超過保鮮期變壞，唔食得！`, 'c-red');
+      return;
+    }
+  }
+
+  const cd = getFoodCooldownMins(foodId);
+  if (!skipWarn && cd > 0 && (it.cat === 'cooked' || it.cat === 'dried')) {
+    pendingFoodId = foodId;
+    document.getElementById('foodWarnText').textContent =
+      `你啱啱先食過【${it.name}】，同款食物加成冷卻仲剩 ${cd} 分鐘。而家再食只會回復飽食同氣血，唔會加屬性！確定照食？`;
+    document.getElementById('modalFoodWarn').classList.add('show');
+    return;
+  }
+
+  if (getFreshKind(foodId)) {
+    if (!consumeFreshBatch(foodId, 1)) return;
+  }
+  S.inv[foodId] -= 1;
+  if (!startAction('eat', `進食【${it.name}】(${it.eatMin}分鐘)`, it.eatMin, { foodId })) {
+    addInvItem(foodId, 1);
+  }
+  saveState(); renderAll();
+}
+
+function resolveEating(foodId) {
+  const it = ITEMS[foodId];
+  const isCooked = it.cat === 'cooked';
+  const gIdx = isCooked ? (S.itemGrades[foodId] || 0) : 0;
+  const gMult = isCooked ? GRADES[gIdx].mult : 1.0;
+
+  S.hunger = Math.min(100, r2(S.hunger + (it.hunger || 0) * (isCooked ? (1 + gIdx*0.05) : 1)));
+  S.thirst = Math.max(0, Math.min(100, r2(S.thirst + (it.thirst || 0))));
+  S.hp = Math.max(1, Math.min(maxHp(), r2(S.hp + (it.hp || 0) * gMult)));
+  checkMealSlot();
+
+  let note = '';
+  const isSameRecent = (S.recentFood.id === foodId) && ((simNow() - S.recentFood.atMs) < 3600000);
+  if ((isCooked || it.cat === 'dried') && it.statPool && !isSameRecent) {
+    const statKey = it.statPool[Math.floor(Math.random() * it.statPool.length)];
+    const rawGain = it.statMin + Math.random() * (it.statMax - it.statMin);
+    const gain = r2(rawGain * gMult);
+    S[statKey] = r2(S[statKey] + gain);
+    const sLabel = { str:'力量', agi:'敏捷', con:'體質', spi:'靈力' }[statKey];
+    note = ` ✨ 精華入體，${sLabel}永久 +${gain.toFixed(2)}！`;
+    if (foodId === 'cook_beast') {
+      gainCultivationPct(r2(0.35 * gMult));
+      note += ` 修為 +${(0.35 * gMult).toFixed(2)}%！`;
+    }
+    S.recentFood = { id: foodId, atMs: simNow() };
+  } else if ((isCooked || it.cat === 'dried') && isSameRecent) {
+    note = ' （同款食物冷卻中，僅回復飽食）';
+  }
+  const prefix = isCooked ? `[${GRADES[gIdx].name}]` : '';
+  addLog(`🍽️ 食完【${prefix}${it.name}】，飽食 ${Math.round(S.hunger)}/100。${note}`, isCooked ? GRADES[gIdx].css : 'c-jade');
+}
+
+function doCookRaw(rawId) {
+  if (checkStarveLock('生火煮食')) return false;
+  if (S.loc !== 'home') { addLog('🔥 必須返到茅屋爐灶先可以生火煮食。', 'c-gold'); return false; }
+  if ((S.inv[rawId] || 0) <= 0) return false;
+  const raw = ITEMS[rawId];
+  if (!raw || !raw.cookTo) return false;
+
+  if (getFreshKind(rawId)) {
+    if (!consumeFreshBatch(rawId, 1)) {
+      addLog(`🥀 【${raw.name}】已超過保鮮期變壞，無法用於烹調！`, 'c-red');
+      return false;
+    }
+  }
+  S.inv[rawId] -= 1;
+
+  if (!startAction('cook', `爐灶烹煮【${raw.name}】(${raw.cookMin}分鐘)`, raw.cookMin, { rawId })) {
+    addInvItem(rawId, 1);
+    return false;
+  }
+  saveState(); renderAll();
+  return true;
+}
+
+function startAirDry(itemId, qty) {
+  if (checkStarveLock('風乾食材')) return false;
+  if (S.loc !== 'home') { addLog('🌬️ 必須返到茅屋風乾架先可以晾曬肉與菜。', 'c-gold'); return false; }
+  const it = ITEMS[itemId];
+  if (!it || !it.dryTo) { addLog('❌ 只有新鮮生肉或蔬菜農作物可以放入風乾架。', 'c-red'); return false; }
+
+  const activeSlots = S.dryingRack.length;
+  const availSlots = DRY_MAX_SLOTS - activeSlots;
+  if (availSlots <= 0) {
+    addLog(`🌬️ 風乾架已滿（最多 ${DRY_MAX_SLOTS} 個），請先收取已完成晾曬嘅乾貨！`, 'c-red');
+    return false;
+  }
+
+  const useQty = Math.min(qty, availSlots, S.inv[itemId] || 0);
+  if (useQty <= 0) return false;
+
+  if (!consumeFreshBatch(itemId, useQty)) {
+    addLog(`🥀 【${it.name}】已變壞，無法再放入風乾架！`, 'c-red');
+    return false;
+  }
+  S.inv[itemId] -= useQty;
+  if (!startAction('dry_prep', `風乾架準備晾曬【${it.name}】x${useQty} (${DRY_PREP_MINS}分鐘)`, DRY_PREP_MINS, { itemId, outId: it.dryTo, qty: useQty })) {
+    addInvItem(itemId, useQty);
+    return false;
+  }
+  saveState(); renderAll();
+  return true;
+}
+
+function collectDryingRack(idx) {
+  const dr = S.dryingRack[idx];
+  if (!dr || !dr.ready) return;
+  addInvItem(dr.outId, dr.qty);
+  addLog(`🌬️ 收取【${ITEMS[dr.outId].name}】x${dr.qty}（無限期保存，加成與坊市賣價比新鮮少 40%，無技能經驗）。`, 'c-jade');
+  S.dryingRack.splice(idx, 1);
+  saveState(); renderAll();
+}
+
+/* ==================== 11. 耕種微農活（放種子/淋水/除草/驅蟲各10分） ==================== */
+function startFarmMicroAction(plotIdx, subAct, seedId=null) {
+  if (checkStarveLock('農田打理')) return false;
+  if (S.loc !== 'home') { addLog('🌾 必須返到青石鎮外茅屋先可以打理農田。', 'c-gold'); return false; }
+  const pl = S.plots[plotIdx];
+  if (!pl || !pl.open) return false;
+
+  if (subAct === 'plant') {
+    const sId = seedId || pl.targetSeed || 'seed_veggie';
+    if ((S.inv[sId] || 0) <= 0) { addLog(`❌ 背囊無【${ITEMS[sId].name}】！`, 'c-red'); return false; }
+    S.inv[sId] -= 1;
+    autoEquipForRole('farm', 'main', true);
+    return startAction('farm_act', `第${plotIdx+1}號田・放種子【${ITEMS[sId].name}】(10分鐘)`, 10, { plotIdx, subAct:'plant', seedId:sId });
+  }
+  if (subAct === 'water') {
+    if ((S.inv.water_bag || 0) <= 0 || S.waterSips <= 0) {
+      if (S.loc === 'home' && (S.inv.water_bag || 0) > 0) doRefillWater();
+      else { addLog('💧 水袋無水，請先裝滿山泉水！', 'c-red'); return false; }
+    }
+    S.waterSips = Math.max(0, S.waterSips - 1);
+    return startAction('farm_act', `第${plotIdx+1}號田・淋水灌溉 (10分鐘)`, 10, { plotIdx, subAct:'water' });
+  }
+  if (subAct === 'weed') {
+    autoEquipForRole('farm', 'main', true);
+    return startAction('farm_act', `第${plotIdx+1}號田・拔除雜草 (10分鐘)`, 10, { plotIdx, subAct:'weed' });
+  }
+  if (subAct === 'pest') {
+    return startAction('farm_act', `第${plotIdx+1}號田・驅除蟲害 (10分鐘)`, 10, { plotIdx, subAct:'pest' });
+  }
+  return false;
+}
+
+function resolveFarmMicroAction(plotIdx, subAct, seedId) {
+  const pl = S.plots[plotIdx];
+  if (!pl) return;
+  const hoe = getEquippedTool('main');
+  if (hoe && getEqSpec(hoe) && getEqSpec(hoe).role && getEqSpec(hoe).role.includes('farm')) {
+    wearTool(hoe, 2);
+  }
+
+  if (subAct === 'plant') {
+    const cropKey = ITEMS[seedId].crop;
+    pl.seed = cropKey;
+    pl.hrs = 0;
+    pl.wet = false;
+    pl.weeds = false;
+    pl.pests = false;
+    addSkillXp('farming', 5);
+    addLog(`🌱 第 ${plotIdx+1} 號田放種子完成！種下【${CROPS[cropKey].name}】（需 ${CROPS[cropKey].hours} 小時成熟）。`, 'c-jade');
+  } else if (subAct === 'water') {
+    pl.wet = true;
+    addSkillXp('farming', 4);
+    addLog(`💧 第 ${plotIdx+1} 號田淋水完成（10分鐘），泥土濕潤生長加快！`, 'c-sky');
+  } else if (subAct === 'weed') {
+    pl.weeds = false;
+    addSkillXp('farming', 4);
+    addLog(`🌿 第 ${plotIdx+1} 號田除草完成（10分鐘），田壟整潔！`, 'c-jade');
+  } else if (subAct === 'pest') {
+    pl.pests = false;
+    addSkillXp('farming', 5);
+    addLog(`🐛 第 ${plotIdx+1} 號田驅蟲完成（10分鐘），蟲害已清除！`, 'c-jade');
+  }
+}
+
+function doHarvest(plotIdx) {
+  if (checkStarveLock('收割農作物')) return;
+  const pl = S.plots[plotIdx];
+  if (!pl || !pl.seed) return;
+  const c = CROPS[pl.seed];
+  if (pl.hrs < c.hours) return;
+
+  const fLv = skillLv('farming');
+  const bonusYield = Math.random() < Math.min(0.75, 0.15 + (fLv - 1) * 0.08) ? 1 : 0;
+  const totalQty = c.baseQty + bonusYield;
+  const grade = rollGradeBySkill(fLv, 6);
+
+  addInvItem(c.outId, totalQty, grade);
+
+  let seedMsg = '';
+  const seedProb = Math.min(0.85, c.seedDropProb + (fLv - 1) * 0.05);
+  if (Math.random() < seedProb) {
+    addInvItem(c.seedId, 1);
+    seedMsg = `、並意外留得【${ITEMS[c.seedId].name}】x1`;
+  }
+
+  addSkillXp('farming', c.xp);
+  pl.seed = null; pl.hrs = 0; pl.wet = false; pl.weeds = false; pl.pests = false;
+  const gTag = grade > 0 ? `[${GRADES[grade].name}]` : '';
+  addLog(`🌾 收割第 ${plotIdx+1} 號田！獲得 ${gTag}${c.name} x${totalQty}${seedMsg}！`, grade > 0 ? GRADES[grade].css : 'c-jade');
+  saveState(); renderAll();
+}
+
+function doUnlockPlot(idx) {
+  if (checkStarveLock('開墾新農田')) return;
+  const pl = S.plots[idx];
+  if (!pl || pl.open) return;
+  if (S.copper < pl.unlockCost) { addLog(`🪙 銅錢不足（需 ${pl.unlockCost} 文開墾）。`, 'c-red'); return; }
+  S.copper -= pl.unlockCost;
+  pl.open = true;
+  addLog(`🌱 花費 ${pl.unlockCost} 文開墾出第 ${idx+1} 號靈田！`, 'c-jade');
+  saveState(); renderAll();
+}
+
+/* ==================== 12. 工具自動切換、採集與上山狩獵／採摘 ==================== */
+function getEquippedTool(slotKey) {
+  return S.toolList.find(t => t.loc === 'eq_' + slotKey && t.dur > 0) || null;
+}
+
+function autoEquipForRole(role, slotKey='main', silent=false) {
+  const cur = getEquippedTool(slotKey);
+  if (cur && getEqSpec(cur) && getEqSpec(cur).role && getEqSpec(cur).role.includes(role)) return cur;
+  const cand = S.toolList.find(t => t.dur > 0 && getEqSpec(t) && getEqSpec(t).slot === slotKey && getEqSpec(t).role && getEqSpec(t).role.includes(role));
+  if (cand) {
+    if (cur) cur.loc = 'bag';
+    cand.loc = 'eq_' + slotKey;
+    if (!silent) addLog(`🔄 已自動換上【${getEqSpec(cand).name}】（耐久 ${Math.round(cand.dur)}%）。`, 'c-sky');
+    return cand;
+  }
+  return null;
+}
+
+function wearTool(inst, amt) {
+  if (!inst) return;
+  inst.dur = Math.max(0, r2(inst.dur - amt));
+  if (inst.dur === 0) {
+    addLog(`💥 你的【${getEqSpec(inst).name}】耐久已耗盡損壞，需維修先可再用！`, 'c-red');
+  }
+}
+
+function goLocation(dest) {
+  if (S.loc === dest) return;
+  if (isStarvingOrDehydrated() && dest !== 'village' && dest !== 'home') {
+    addLog('⚠️ 你目前處於【飢渴虛脫】狀態，只能返屋企或行去青石村坊市買粗糧！', 'c-red');
+    return;
+  }
+  const mins = calcTravelMins(dest);
+  startAction('travel', `前往【${LOCATIONS[dest].name}】(${mins}分鐘)`, mins, { dest });
+  saveState(); renderAll();
+}
+
+function doGather() {
+  if (checkStarveLock('採摘藥材')) return;
+  if (!['woods','forest','abyss'].includes(S.loc)) {
+    addLog('🌿 請先前往山林地圖（青石山林／黑風林海／迷霧深澗）再採摘藥材。', 'c-gold');
+    return;
+  }
+  const spade = autoEquipForRole('gather', 'main');
+  if (!spade) {
+    addLog('❌ 身上同儲物箱都無可用嘅【採藥鏟】（或耐久 0%），無法採摘完整藥材！', 'c-red');
+    return;
+  }
+  if (S.energy < 4) { addLog('😩 精力不足（需4點）。', 'c-red'); return; }
+  S.energy = r2(S.energy - 4);
+  startAction('gather', `喺【${LOCATIONS[S.loc].name}】採摘草藥 (3分鐘)`, 3, { loc: S.loc });
+  saveState(); renderAll();
+}
+
+function resolveGatheringOutcome(locId) {
+  const spade = getEquippedTool('main');
+  wearTool(spade, 3 + Math.random() * 2);
+  addSkillXp('gathering', 11);
+
+  const gLv = skillLv('gathering');
+  const findProb = Math.min(0.92, 0.58 + (gLv - 1) * 0.05);
+  if (Math.random() > findProb) {
+    addLog(`🌿 你喺【${LOCATIONS[locId].name}】仔細搜尋藥草，可惜只有尋常雜草，空手而回。`, 'c-muted');
+    return;
+  }
+
+  const mapTier = LOCATIONS[locId].tier;
+  const pool = mapTier === 1 ? ['herb_1','herb_2'] : (mapTier === 2 ? ['herb_2','herb_3','herb_4'] : ['herb_4','herb_5']);
+  const herbId = pool[Math.floor(Math.random() * pool.length)];
+
+  const baseGrade = mapTier === 1 ? 0 : (mapTier === 2 ? 1 : 3);
+  const rolledGrade = Math.min(7, baseGrade + rollGradeBySkill(gLv, 7 - baseGrade));
+  const qty = 1 + (Math.random() < Math.min(0.45, (gLv - 1) * 0.06) ? 1 : 0);
+
+  addInvItem(herbId, qty, rolledGrade);
+  const gObj = GRADES[rolledGrade];
+  addLog(`🌿 採藥有成！於【${LOCATIONS[locId].name}】採得【${gObj.name}・${ITEMS[herbId].name}】x${qty}（採摘術熟練提升）！`, gObj.css);
+}
+
+function doWoodcut() {
+  if (checkStarveLock('斬樹伐木')) return;
+  if (S.loc !== 'foot') { addLog('🪓 請先前往【青石山腳】再伐木。', 'c-gold'); return; }
+  const tool = autoEquipForRole('wood', 'main');
+  if (!tool) { addLog('❌ 身上同儲物箱都無可用嘅柴刀或伐木斧（或耐久 0%）！', 'c-red'); return; }
+  if (S.energy < 6) { addLog('😩 精力不足（需6點）。', 'c-red'); return; }
+  S.energy = r2(S.energy - 6);
+  startAction('woodcut', '喺青石山腳揮斧伐木 (3分鐘)', 3);
+  saveState(); renderAll();
+}
+
+function doMining() {
+  if (checkStarveLock('揮鎬採礦')) return;
+  if (S.loc !== 'mine') { addLog('⛏️ 請先前往【黑石礦山】再採礦。', 'c-gold'); return; }
+  const pick = autoEquipForRole('mine', 'main');
+  if (!pick) { addLog('❌ 身上同儲物箱都無可用嘅【粗鐵鎬】（或耐久 0%），無法採礦！', 'c-red'); return; }
+  if (S.energy < 7) { addLog('😩 精力不足（需7點）。', 'c-red'); return; }
+  S.energy = r2(S.energy - 7);
+  startAction('mining', '喺黑石礦山揮鎬採礦 (4分鐘)', 4);
+  saveState(); renderAll();
+}
+
+function resolveMiningOutcome() {
+  const pick = getEquippedTool('main');
+  wearTool(pick, 4 + Math.random() * 3);
+  addSkillXp('smithing', 10);
+
+  const smLv = skillLv('smithing');
+  const roll = Math.random();
+  const bugProb = 0.22;
+  const emptyProb = Math.max(0.15, 0.30 - (smLv - 1) * 0.02);
+
+  if (roll < bugProb) {
+    addLog('🪲 礦壁碎石滾落，驚動了一隻【黑石小礦蟲】！自動交戰中...', 'c-red');
+    runSingleEnemyBattle(MINE_BUG, true);
+  } else if (roll < bugProb + emptyProb) {
+    addLog('⛏️ 揮鎬掘了半天，全係碎沙爛石，今次空手而回。', 'c-muted');
+  } else {
+    const ironProb = Math.min(0.68, 0.36 + (smLv - 1) * 0.045);
+    if (Math.random() < ironProb) {
+      addInvItem('iron_ore', 1);
+      addLog('⛏️ 叮當一聲脆響！掘出一塊沉甸甸的【粗鐵礦石】x1（賣畀張鐵匠鋪最高價）！', 'c-sky');
+    } else {
+      addInvItem('stone_mat', 1);
+      addLog('🪨 掘出一塊堅實【山石】x1。', 'c-jade');
+    }
+  }
+}
+
+function calcHuntFindProb() {
+  const hLv = skillLv('hunting');
+  return Math.min(0.95, 0.62 + (hLv - 1) * 0.045);
+}
+
+function calcEscapeProb() {
+  const eq = getEquipBonuses();
+  const hLv = skillLv('hunting');
+  const wRatio = curWeight() / Math.max(1, maxWeight());
+  const overPen = wRatio > 1 ? 20 : 0;
+  return Math.max(25, Math.min(95, Math.round(52 + (S.agi + eq.agi) * 2.5 + (hLv - 1) * 3 - overPen)));
+}
+
+function checkHuntAutoEat() {
+  if (S.autoEatFood === 'none') return;
+  if (S.hunger < 55 && (S.inv[S.autoEatFood] || 0) > 0) {
+    const it = ITEMS[S.autoEatFood];
+    if (it) {
+      if (getFreshKind(S.autoEatFood) && !consumeFreshBatch(S.autoEatFood, 1)) return;
+      S.inv[S.autoEatFood] -= 1;
+      S.hunger = Math.min(100, r2(S.hunger + (it.hunger || 0)));
+      addLog(`🍖 進山前自動食咗一份【${it.name}】墊肚（飽食 ${Math.round(S.hunger)}/100）。`, 'c-jade');
+    }
+  }
+}
+
+function startHunt(alsoGather=false) {
+  if (checkStarveLock('外出打獵')) return false;
+  if (!['woods','forest','abyss'].includes(S.loc)) return false;
+  autoEquipForRole('hunt', 'main');
+  if (alsoGather) autoEquipForRole('gather', 'main');
+  if (S.energy < 10) { addLog('😩 精力不足（需10點），先休息或食嘢先上山。', 'c-red'); return false; }
+  checkHuntAutoEat();
+  S.energy = r2(S.energy - 10);
+  const modeLbl = alsoGather ? '狩獵＋順便採摘' : '專注狩獵搜尋';
+  return startAction('hunt', `喺【${LOCATIONS[S.loc].name}】${modeLbl} (1小時・尋獲後自動打怪)`, 60, { loc: S.loc, alsoGather });
+}
+
+function resolveAutoHuntAfterSearch(locId, alsoGather=false) {
+  const findProb = calcHuntFindProb();
+  if (Math.random() > findProb) {
+    addSkillXp('hunting', 8);
+    addLog(`🌿 你喺【${LOCATIONS[locId].name}】追蹤搜尋 1 小時，林間寂靜未遇野獸，空手而回。`, 'c-muted');
+  } else {
+    addSkillXp('hunting', 10);
+    runAutoCombat(locId);
+  }
+
+  if (alsoGather) {
+    const spade = S.toolList.find(t => t.dur > 0 && getEqSpec(t) && getEqSpec(t).role && getEqSpec(t).role.includes('gather'));
+    if (spade) {
+      const prevMain = getEquippedTool('main');
+      if (prevMain && prevMain.uid !== spade.uid) {
+        if (prevMain.loc.startsWith('eq_')) prevMain.loc = 'bag';
+        spade.loc = 'eq_main';
+      }
+      resolveGatheringOutcome(locId);
+    } else {
+      addLog('⚠️ 上山兼顧採摘時未見可用【採藥鏟】，未能採得草藥。', 'c-muted');
+    }
+  }
+}
+
+function runAutoCombat(locId) {
+  const list = ENEMIES[locId];
+  const totalW = list.reduce((s, e) => s + e.weight, 0);
+  let r = Math.random() * totalW;
+  let enemy = list[0];
+  for (const e of list) {
+    if (r < e.weight) { enemy = e; break; }
+    r -= e.weight;
+  }
+  runSingleEnemyBattle(enemy, false);
+}
+
+function runSingleEnemyBattle(enemy, isMineBug=false) {
+  const mainT = getEquippedTool('main');
+  const eq = getEquipBonuses();
+  const hLv = skillLv('hunting');
+  const myAtk = Math.round(S.str * 1.6 + eq.atk + (isMineBug ? 0 : (hLv - 1) * 0.8));
+  const myDef = Math.round(S.con * 0.8 + eq.def);
+  let eHp = enemy.hp;
+
+  for (let round = 1; round <= 12; round++) {
+    const hpPct = (S.hp / maxHp()) * 100;
+    if (hpPct <= S.retreatHpPct) {
+      const escProb = calcEscapeProb() / 100;
+      if (Math.random() < escProb) {
+        addLog(`🏃 氣血跌至警戒線（${Math.round(hpPct)}%），憑身法成功脫離【${enemy.name}】！`, 'c-sky');
+        return;
+      } else {
+        const chip = Math.max(1, enemy.atk - myDef);
+        S.hp = Math.max(0, r2(S.hp - chip));
+        addLog(`⚠️ 撤退受阻，被【${enemy.name}】追擊扣血 -${chip}！`, 'c-red');
+        if (S.hp <= 0) { handleDefeat(enemy.name); return; }
+      }
+    }
+
+    const dmg = Math.max(1, myAtk - enemy.def + Math.floor(Math.random() * 4));
+    eHp -= dmg;
+    if (mainT && round % 2 === 1) wearTool(mainT, 1.5);
+
+    if (eHp <= 0) {
+      addInvItem(enemy.bodyId, 1);
+      if (isMineBug) {
+        let extra = '';
+        if (Math.random() < 0.65) {
+          const mId = Math.random() < 0.45 ? 'iron_ore' : 'stone_mat';
+          addInvItem(mId, 1);
+          extra = `、順手執到【${ITEMS[mId].name}】x1`;
+        }
+        addLog(`⚔️ 擊殺【${enemy.name}】！必得【${ITEMS[enemy.bodyId].name}】x1${extra}（無修為經驗）。`, 'c-jade');
+      } else {
+        addSkillXp('hunting', 14);
+        addLog(`🏹 狩獵成功！擊殺【${enemy.name}】，獲得完整【${ITEMS[enemy.bodyId].name}】x1（限2日保鮮，請返屋企屠宰分解或赴坊市出售）！`, 'c-jade');
+      }
+      return;
+    }
+
+    const eDmg = Math.max(1, enemy.atk - myDef + Math.floor(Math.random() * 3));
+    S.hp = Math.max(0, r2(S.hp - eDmg));
+    if (S.hp <= 0) { handleDefeat(enemy.name); return; }
+  }
+  addLog(`⏳ 與【${enemy.name}】纏鬥十餘合各自退去。`, 'c-muted');
+}
+
+function handleDefeat(enemyName) {
+  S.hp = Math.max(5, Math.round(maxHp() * 0.25));
+  S.loc = 'home';
+  const lossPct = r2(Math.min(S.cultPct, 1.5 + Math.random() * 3.5));
+  S.cultPct = r2(Math.max(0, S.cultPct - lossPct));
+  const injDays = r2(2 + Math.random() * 4);
+  const injNames = ['筋骨震傷', '內腑受創', '腿骨骨裂', '氣血兩虧'];
+  S.injury = {
+    name: injNames[Math.floor(Math.random() * injNames.length)],
+    days: injDays,
+    desc: '修煉速度減半，無法劇烈搏殺，可去回春堂買療傷藥或調養康復'
+  };
+  addLog(`💀 不敵【${enemyName}】重傷逃返茅屋！修為倒退 -${lossPct.toFixed(2)}%，並身負【${S.injury.name}】（需 ${injDays.toFixed(1)} 日康復）！`, 'c-red');
+}
+
+/* ==================== 13. 屠宰分解屍體（適量隨機產出當下獵物對應物品） ==================== */
+function doButcher(bodyId) {
+  if (checkStarveLock('分解屍體')) return false;
+  if (S.loc !== 'home') { addLog('🔪 必須返到茅屋案板先可以親手分解屍體。', 'c-gold'); return false; }
+  const skinT = autoEquipForRole('butcher', 'sub');
+  if (!skinT) {
+    addLog('❌ 身上同儲物箱都無可用嘅【粗製剝皮小刀】（或耐久 0%），無法親手分解屍體！', 'c-red');
+    return false;
+  }
+  if ((S.inv[bodyId] || 0) <= 0) return false;
+  if (!consumeFreshBatch(bodyId, 1)) {
+    addLog(`🥀 【${ITEMS[bodyId].name}】已超過 2 日保鮮期變壞，無法再分解！`, 'c-red');
+    return false;
+  }
+  const b = ITEMS[bodyId];
+  const speedMult = Math.max(0.5, 1 - (skillLv('butchery') - 1) * 0.06);
+  const mins = r2(b.bMin * speedMult);
+  if (!startAction('butcher', `親手分解【${b.name}】(${mins}分鐘)`, mins, { bodyId })) {
+    addInvItem(bodyId, 1);
+    return false;
+  }
+  saveState(); renderAll();
+  return true;
+}
+
+function resolveButchering(bodyId) {
+  const b = ITEMS[bodyId];
+  S.inv[bodyId] -= 1;
+  const skinT = getEquippedTool('sub');
+  wearTool(skinT, 4);
+  addSkillXp('butchery', b.monster ? 22 : 12);
+
+  const bLv = skillLv('butchery');
+  const skillBonus = Math.min(1, Math.floor((bLv - 1) / 3));
+  const outParts = [];
+
+  if (bodyId === 'body_rabbit') {
+    const meatQ = 1 + (Math.random() < 0.55 ? 1 : 0);
+    addInvItem('raw_rabbit', meatQ);
+    outParts.push(`生野兔肉 x${meatQ}`);
+    if (Math.random() < Math.min(0.85, 0.45 + (bLv - 1) * 0.06)) {
+      addInvItem('hide_small', 1);
+      outParts.push('完整小獸皮 x1');
+    }
+  } else if (bodyId === 'body_pheasant') {
+    const meatQ = 1 + (Math.random() < 0.50 ? 1 : 0);
+    addInvItem('raw_pheasant', meatQ);
+    outParts.push(`生山雞肉 x${meatQ}`);
+    if (Math.random() < Math.min(0.80, 0.35 + (bLv - 1) * 0.06)) {
+      addInvItem('hide_small', 1);
+      outParts.push('完整小獸皮 x1');
+    }
+  } else if (bodyId === 'body_snake') {
+    const meatQ = 1 + (Math.random() < 0.40 ? 1 : 0);
+    addInvItem('raw_rabbit', meatQ);
+    outParts.push(`嫩蛇肉 x${meatQ}`);
+    if (Math.random() < Math.min(0.75, 0.40 + (bLv - 1) * 0.06)) {
+      addInvItem('herb_1', 1, 0);
+      outParts.push('蛇膽止血草 x1');
+    }
+  } else if (bodyId === 'body_bug') {
+    const shellQ = 1 + (Math.random() < 0.45 ? 1 : 0);
+    addInvItem('bug_shell', shellQ);
+    outParts.push(`硬質礦蟲甲殼 x${shellQ}`);
+    if (Math.random() < 0.50) {
+      const mId = Math.random() < 0.45 ? 'iron_ore' : 'stone_mat';
+      addInvItem(mId, 1);
+      outParts.push(`${ITEMS[mId].name} x1`);
+    }
+  } else if (bodyId === 'body_boar') {
+    const meatQ = 2 + Math.floor(Math.random() * 2) + skillBonus;
+    addInvItem('raw_boar', meatQ);
+    outParts.push(`生野豬肉 x${meatQ}`);
+    const hideQ = 1 + (Math.random() < Math.min(0.65, 0.25 + (bLv - 1) * 0.05) ? 1 : 0);
+    addInvItem('hide_thick', hideQ);
+    outParts.push(`厚實野獸皮 x${hideQ}`);
+  } else if (bodyId === 'body_wolf') {
+    const meatQ = 2 + (Math.random() < 0.65 ? 1 : 0) + skillBonus;
+    addInvItem('raw_wolf', meatQ);
+    outParts.push(`生鐵背狼肉 x${meatQ}`);
+    const hideQ = 1 + (Math.random() < Math.min(0.70, 0.30 + (bLv - 1) * 0.05) ? 1 : 0);
+    addInvItem('hide_thick', hideQ);
+    outParts.push(`厚實野獸皮 x${hideQ}`);
+  } else if (bodyId === 'body_beast') {
+    const meatQ = 2 + Math.floor(Math.random() * 2) + skillBonus;
+    addInvItem('raw_beast', meatQ);
+    outParts.push(`生一階妖獸肉 x${meatQ}`);
+    addInvItem('beast_fang', 1);
+    outParts.push('妖獸筋骨 x1');
+  }
+
+  addLog(`🔪 親手分解【${b.name}】完成！獲得：${outParts.join('、')}（生肉最多放2日變壞）。`, 'c-jade');
+
+  const treasureMult = 1 + (bLv - 1) * 0.15;
+  const maxGrade = b.monster ? 7 : 1;
+  for (let i = maxGrade; i >= 0; i--) {
+    const g = GRADES[i];
+    if (Math.random() < g.dropProb * treasureMult) {
+      const tName = b.monster ? `${g.name}・一階妖獸內丹` : `${g.name}・異獸靈骨珍寶`;
+      S.treasures.push({ id:'tr_'+Date.now()+Math.random(), name:tName, gradeIdx:i });
+      addLog(`🌟 刀鋒挑開腹腔之際靈光一閃！竟發現【${tName}】！`, g.css);
+      break;
+    }
+  }
+}
+
+/* ==================== 14. 儲物箱整理（150斤上限）、雙軌工具維修與自由定制打造 ==================== */
+function doStoreItem(itemId, qty=1) {
+  if (S.loc !== 'home' || (S.inv[itemId] || 0) < qty) return;
+  const addW = (ITEMS[itemId].w || 0) * qty;
+  if (curChestWeight() + addW > CHEST_MAX_WEIGHT) {
+    addLog(`📦 茅屋儲物箱已達 ${CHEST_MAX_WEIGHT} 斤重量上限，放唔落【${ITEMS[itemId].name}】！請先加工或去坊市出售。`, 'c-red');
+    return;
+  }
+  S.inv[itemId] -= qty;
+  S.chest[itemId] = (S.chest[itemId] || 0) + qty;
+  addLog(`📦 已將【${ITEMS[itemId].name}】x${qty} 存入茅屋儲物箱（${curChestWeight().toFixed(1)}/${CHEST_MAX_WEIGHT}斤）。`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doWithdrawItem(itemId, qty=1) {
+  if (S.loc !== 'home' || (S.chest[itemId] || 0) < qty) return;
+  S.chest[itemId] -= qty;
+  S.inv[itemId] = (S.inv[itemId] || 0) + qty;
+  addLog(`🎒 已從儲物箱取出【${ITEMS[itemId].name}】x${qty} 放入背囊。`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doQuickStoreMats(silent=false) {
+  if (S.loc !== 'home') return;
+  let moved = 0;
+  for (const [k, q] of Object.entries(S.inv)) {
+    if (q > 0 && ITEMS[k] && ['mat','body','herb','raw_food','raw_meat'].includes(ITEMS[k].cat)) {
+      let canMove = 0;
+      for (let i = 0; i < q; i++) {
+        if (curChestWeight() + (ITEMS[k].w || 0) <= CHEST_MAX_WEIGHT) {
+          S.inv[k] -= 1;
+          S.chest[k] = (S.chest[k] || 0) + 1;
+          canMove += 1;
+          moved += 1;
+        } else {
+          break;
+        }
+      }
+      if (canMove < q) {
+        addLog(`📦 儲物箱已滿 ${CHEST_MAX_WEIGHT} 斤，部分【${ITEMS[k].name}】未能存入！`, 'c-red');
+      }
+    }
+  }
+  if (!silent) {
+    addLog(moved > 0 ? `📦 一鍵整理完成！已將 ${moved} 件物資存入儲物箱（${curChestWeight().toFixed(1)}/${CHEST_MAX_WEIGHT}斤）。` : '📦 無更多可存入儲物箱嘅物資。', 'c-sky');
+  }
+  saveState(); renderAll();
+}
+
+function doQuickOutingPrep() {
+  if (S.loc !== 'home') return;
+  if ((S.inv.water_bag || 0) > 0) doRefillWater();
+  if ((S.inv.ration_cake || 0) < 4 && (S.chest.ration_cake || 0) > 0) {
+    const take = Math.min(4 - (S.inv.ration_cake || 0), S.chest.ration_cake);
+    S.chest.ration_cake -= take;
+    S.inv.ration_cake = (S.inv.ration_cake || 0) + take;
+  }
+  autoEquipForRole('hunt', 'main', true);
+  autoEquipForRole('butcher', 'sub', true);
+  addLog('🎒 出門補給已齊備：水袋已於山泉裝滿、粗糧已備好、防身工具已穿戴妥當！', 'c-jade');
+  saveState(); renderAll();
+}
+
+function doEquipInst(uid) {
+  const inst = S.toolList.find(t => t.uid === uid);
+  if (!inst) return;
+  const sp = getEqSpec(inst);
+  if (inst.loc === 'chest' && S.loc !== 'home') {
+    addLog('⚠️ 該裝備放喺屋企儲物箱入面，返到茅屋先拎到。', 'c-red');
+    return;
+  }
+  const slotKey = 'eq_' + sp.slot;
+  S.toolList.forEach(t => { if (t.loc === slotKey) t.loc = 'bag'; });
+  inst.loc = slotKey;
+  addLog(`⚔️ 已裝備【${sp.name}】（耐久 ${Math.round(inst.dur)}%）。`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doStoreEquipInst(uid) {
+  if (S.loc !== 'home') return;
+  const inst = S.toolList.find(t => t.uid === uid);
+  if (!inst) return;
+  const sp = getEqSpec(inst);
+  const w = (sp && sp.w) || 1.0;
+  if (curChestWeight() + w > CHEST_MAX_WEIGHT) {
+    addLog(`📦 儲物箱已滿 ${CHEST_MAX_WEIGHT} 斤，放唔落【${sp.name}】！`, 'c-red');
+    return;
+  }
+  inst.loc = 'chest';
+  addLog(`📦 已將【${sp.name}】存入茅屋儲物箱（${curChestWeight().toFixed(1)}/${CHEST_MAX_WEIGHT}斤）。`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doSelfRepairTool(uid) {
+  if (checkStarveLock('維修工具')) return;
+  const inst = S.toolList.find(t => t.uid === uid);
+  if (!inst) return;
+  const sp = getEqSpec(inst);
+  const matId = sp.repairMat || 'wood_mat';
+  if ((S.inv[matId] || 0) <= 0) {
+    addLog(`❌ 自己維修需要 1 份【${ITEMS[matId].name}】！`, 'c-red');
+    return;
+  }
+  S.inv[matId] -= 1;
+  const isMetal = matId === 'iron_ore';
+  const skKey = isMetal ? 'smithing' : 'carpentry';
+  const rec = Math.min(100, 42 + (skillLv(skKey) - 1) * 8);
+  inst.dur = Math.min(100, r2(inst.dur + rec));
+  addSkillXp(skKey, 10);
+  addLog(`🔧 親手用【${ITEMS[matId].name}】修補【${sp.name}】，耐久回復 +${rec}%（現為 ${Math.round(inst.dur)}%），${SKILL_META[skKey].name}熟練提升！`, 'c-jade');
+  saveState(); renderAll();
+}
+
+function doBlacksmithRepair(uid) {
+  if (S.loc !== 'village') { addLog('🔨 請先前往【青石村坊市・張鐵匠鋪】付費修裝。', 'c-gold'); return; }
+  const inst = S.toolList.find(t => t.uid === uid);
+  if (!inst) return;
+  const sp = getEqSpec(inst);
+  const fee = sp.repairFee || 12;
+  if (S.copper < fee) { addLog(`🪙 銅錢不足（張鐵匠鋪維修費需 ${fee} 文）。`, 'c-red'); return; }
+  S.copper -= fee;
+  inst.dur = 100;
+  addLog(`🔨 張鐵匠揮鎚精修【${sp.name}】，花費 ${fee} 文，耐久度已完全恢復至 100%！`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doCustomForge(slot, mat1, mat2, customName) {
+  if (S.loc !== 'village') { addLog('🔨 請先前往【青石村坊市・張鐵匠鋪】定制打造。', 'c-gold'); return; }
+  if (!mat1 || !mat2 || mat1 === mat2) {
+    addLog('❌ 請揀選兩種唔同嘅自備材料進行搭配打造！', 'c-red');
+    return;
+  }
+  if ((S.inv[mat1] || 0) <= 0 || (S.inv[mat2] || 0) <= 0) {
+    addLog('❌ 隨身背囊入面自備材料不足（若放喺屋企儲物箱請先取出）！', 'c-red');
+    return;
+  }
+  const slotMeta = {
+    main:  { label:'兵器', fee:35, atk:10, def:0, carry:0,  role:['hunt'],    w:3.2 },
+    sub:   { label:'護盾', fee:30, atk:1,  def:7, carry:0,  role:['def'],     w:3.5 },
+    body:  { label:'護甲', fee:40, atk:0,  def:8, carry:0,  role:['def'],     w:4.0 },
+    head:  { label:'頭盔', fee:22, atk:0,  def:4, carry:0,  role:['def'],     w:1.2 },
+    boots: { label:'戰靴', fee:22, atk:0,  def:3, carry:0,  role:['agi'],     w:1.3 },
+    acc:   { label:'護符', fee:25, atk:2,  def:2, carry:0,  role:['spi'],     w:0.4 },
+    back:  { label:'背架', fee:28, atk:0,  def:1, carry:28, role:['carry'],   w:2.4 }
+  }[slot];
+
+  const rareBonus = (['iron_ore','bug_shell','beast_fang','hard_wood','hide_thick'].includes(mat1) ? 2 : 0) +
+                    (['iron_ore','bug_shell','beast_fang','hard_wood','hide_thick'].includes(mat2) ? 2 : 0);
+  const totalFee = slotMeta.fee + rareBonus * 5;
+
+  if (S.copper < totalFee) {
+    addLog(`🪙 銅錢不足！張鐵匠定制此件【${slotMeta.label}】需手工費 ${totalFee} 文。`, 'c-red');
+    return;
+  }
+
+  S.inv[mat1] -= 1;
+  S.inv[mat2] -= 1;
+  S.copper -= totalFee;
+
+  const finalName = (customName && customName.trim()) ? customName.trim() : `${ITEMS[mat1].name.slice(0,2)}${ITEMS[mat2].name.slice(0,2)}定制${slotMeta.label}`;
+  const spec = {
+    id: 'custom_' + Date.now(),
+    name: finalName,
+    slot,
+    role: slotMeta.role,
+    atk: slotMeta.atk > 0 ? slotMeta.atk + rareBonus : 0,
+    def: slotMeta.def > 0 ? slotMeta.def + rareBonus : 0,
+    carry: slotMeta.carry > 0 ? slotMeta.carry + rareBonus * 3 : 0,
+    w: slotMeta.w,
+    sell: Math.round(totalFee * 0.8),
+    repairMat: mat1,
+    repairFee: Math.round(totalFee * 0.45),
+    desc: `張鐵匠以【${ITEMS[mat1].name}】＋【${ITEMS[mat2].name}】定制打造之專屬${slotMeta.label}。`
+  };
+  S.toolList.push(makeToolInst(spec.id, 100, 'bag', spec));
+  addLog(`🔨 張鐵匠開爐鍛打完成！耗材【${ITEMS[mat1].name}】＋【${ITEMS[mat2].name}】並付手工費 ${totalFee} 文，獲得專屬裝備【${finalName}】！`, 'c-gold');
+  saveState(); renderAll();
+}
+
+function doCraftRecipe(recipeId) {
+  if (checkStarveLock('工坊打造')) return;
+  if (S.loc !== 'home') { addLog('🔨 必須返到茅屋工坊先可以打造器具。', 'c-gold'); return; }
+  const recipes = {
+    basket_sml: { name:'竹編小背簍', req:{ wood_mat:2 }, sk:'carpentry', toolDef:'basket_sml' },
+    basket_big: { name:'加固大木背架', req:{ hard_wood:2, wood_mat:2 }, sk:'carpentry', toolDef:'basket_big' },
+    shield_wood:{ name:'硬木包邊圓盾', req:{ hard_wood:2, hide_thick:1 }, sk:'carpentry', toolDef:'shield_wood' },
+    axe_iron:   { name:'粗鐵伐木斧', req:{ iron_ore:2, wood_mat:1 }, sk:'smithing', toolDef:'axe_iron' },
+    pick_iron:  { name:'粗鐵鎬',     req:{ iron_ore:2, wood_mat:1 }, sk:'smithing', toolDef:'pick_iron' },
+    herb_spade: { name:'採藥鏟',     req:{ iron_ore:1, wood_mat:1 }, sk:'smithing', toolDef:'herb_spade' },
+    skin_knife: { name:'粗製剝皮小刀', req:{ iron_ore:1, wood_mat:1 }, sk:'smithing', toolDef:'skin_knife' }
+  };
+  const rc = recipes[recipeId];
+  if (!rc) return;
+  for (const [m, q] of Object.entries(rc.req)) {
+    if ((S.inv[m] || 0) < q) { addLog(`❌ 材料不足，需要【${ITEMS[m].name}】x${q}。`, 'c-red'); return; }
+  }
+  for (const [m, q] of Object.entries(rc.req)) S.inv[m] -= q;
+  const lv = skillLv(rc.sk);
+  const inst = makeToolInst(rc.toolDef, 100, 'bag');
+  if (lv >= 3 && getEqSpec(inst).atk > 0) inst.bonusAtk = Math.floor((lv - 1) / 2);
+  S.toolList.push(inst);
+  addSkillXp(rc.sk, 18);
+  addLog(`🔨 親手打造出【${rc.name}】${inst.bonusAtk>0?'（精良+'+inst.bonusAtk+'攻）':''}！`, 'c-jade');
+  saveState(); renderAll();
+}
+
+function doBrewMedicine(medId) {
+  if (checkStarveLock('煉製傷藥')) return;
+  if (S.loc !== 'home') { addLog('⚗️ 必須返到茅屋藥爐先可以煎藥煉丹。', 'c-gold'); return; }
+  const recipes = {
+    med_bleed:  { req:{ herb_1:2 }, xp:14 },
+    med_blood:  { req:{ herb_1:1, herb_2:2 }, xp:20 },
+    med_spirit: { req:{ herb_3:2, herb_4:1 }, xp:35 }
+  };
+  const rc = recipes[medId];
+  if (!rc) return;
+  for (const [h, q] of Object.entries(rc.req)) {
+    if ((S.inv[h] || 0) < q) { addLog(`❌ 藥材不足，需要【${ITEMS[h].name}】x${q}。`, 'c-red'); return; }
+  }
+  for (const [h, q] of Object.entries(rc.req)) S.inv[h] -= q;
+  const aLv = skillLv('alchemy');
+  const grade = rollGradeBySkill(aLv, 7);
+  const extra = Math.random() < Math.min(0.35, (aLv - 1) * 0.05) ? 1 : 0;
+  addInvItem(medId, 1 + extra, grade);
+  addSkillXp('alchemy', rc.xp);
+  addLog(`⚗️ 藥理成藥完成！煉出【${GRADES[grade].name}・${ITEMS[medId].name}】x${1+extra}！`, GRADES[grade].css);
+  saveState(); renderAll();
+}
+
+function doUseMedicine(medId) {
+  if ((S.inv[medId] || 0) <= 0) return;
+  const it = ITEMS[medId];
+  const gIdx = S.itemGrades[medId] || 0;
+  const gMult = GRADES[gIdx].mult;
+  const aBonus = 1 + (skillLv('alchemy') - 1) * 0.06;
+
+  S.inv[medId] -= 1;
+  S.hp = Math.min(maxHp(), r2(S.hp + it.healHp * gMult));
+  if (it.cultGain) gainCultivationPct(r2(it.cultGain * gMult));
+
+  let injTxt = '';
+  if (S.injury) {
+    const red = r2(it.reduceDays * gMult * aBonus);
+    S.injury.days = r2(S.injury.days - red);
+    if (S.injury.days <= 0) {
+      S.injury = null;
+      injTxt = '，傷勢已徹底痊癒！';
+    } else {
+      injTxt = `，傷勢康復時間縮短 ${red.toFixed(1)} 日（剩 ${S.injury.days.toFixed(1)} 日）！`;
+    }
+  }
+  addLog(`💊 服下【${GRADES[gIdx].name}・${it.name}】，氣血回復${injTxt}`, GRADES[gIdx].css);
+  saveState(); renderAll();
+}
+
+/* ==================== 15. 坊市專店買賣（對應種類 ＋ 專店高價回收） ==================== */
+function getShopSellPrice(itemId, shopCat) {
+  const it = ITEMS[itemId];
+  if (!it || !it.sell) return 0;
+  const gMult = (it.cat === 'herb' || it.cat === 'med') ? GRADES[S.itemGrades[itemId] || 0].mult : 1.0;
+  let base = Math.round(it.sell * gMult);
+
+  const fs = getFreshStatusSummary(itemId);
+  if (fs && fs.freshQty <= 0 && fs.spoiledQty > 0) {
+    base = Math.max(1, Math.round(base * 0.25));
+  }
+
+  if (it.shopCat === shopCat) return base;
+  return Math.max(1, Math.floor(base * 0.65));
+}
+
+function doBuyShop(key) {
+  if (S.loc !== 'village') { addLog('🏪 請先前往【青石村坊市】再交易。', 'c-gold'); return; }
+  const it = ITEMS[key] || TOOL_DEFS[key];
+  if (!it || !it.buy) return;
+  if (S.copper < it.buy) { addLog(`🪙 銅錢不足（需 ${it.buy} 文）。`, 'c-red'); return; }
+  S.copper -= it.buy;
+  if (ITEMS[key]) {
+    addInvItem(key, 1, 0);
+    if (key === 'water_bag') S.waterSips = Math.min(maxWaterSips(), (S.waterSips || 0) + 3);
+  } else {
+    S.toolList.push(makeToolInst(key, 100, 'bag'));
+  }
+  addLog(`🪙 花費 ${it.buy} 文購入【${it.name}】。`, 'c-sky');
+  saveState(); renderAll();
+}
+
+function doSellShopItem(itemId, shopCat) {
+  if (S.loc !== 'village' || (S.inv[itemId] || 0) <= 0) return;
+  const price = getShopSellPrice(itemId, shopCat);
+  if (getFreshKind(itemId)) {
+    const now = simNow();
+    const spoiledIdx = S.freshBatches.findIndex(b => b.itemId === itemId && ((now - b.createdMs) / 3600000) >= b.shelfHrs);
+    if (spoiledIdx >= 0) {
+      S.freshBatches[spoiledIdx].qty -= 1;
+      S.freshBatches = S.freshBatches.filter(b => b.qty > 0);
+    } else {
+      consumeFreshBatch(itemId, 1);
+    }
+  }
+  S.inv[itemId] -= 1;
+  S.copper += price;
+  const isSpecialist = ITEMS[itemId].shopCat === shopCat;
+  addLog(`🪙 出售【${ITEMS[itemId].name}】獲得 ${price} 文${isSpecialist ? '（專口店舖高價回收！）' : ''}。`, 'c-gold');
+  saveState(); renderAll();
+}
+
+function doSellTreasure(idx) {
+  if (S.loc !== 'village') return;
+  const tr = S.treasures[idx];
+  if (!tr) return;
+  const val = GRADES[tr.gradeIdx].price;
+  S.copper += val;
+  S.treasures.splice(idx, 1);
+  addLog(`💎 珍寶閣掌櫃鑑定收購【${tr.name}】，成交價 ${val} 文銅錢！`, 'c-gold');
+  saveState(); renderAll();
+}
+
+function doAbsorbTreasure(idx) {
+  if (checkStarveLock('煉化珍寶')) return;
+  const tr = S.treasures[idx];
+  if (!tr) return;
+  const g = GRADES[tr.gradeIdx];
+  S.treasures.splice(idx, 1);
+  gainCultivationPct(g.cultPct);
+  addLog(`✨ 盤膝煉化【${tr.name}】，純淨靈氣湧入氣海，修為提升 +${g.cultPct}%！`, g.css);
+  saveState(); renderAll();
+}
+
+/* ==================== 16. 微步驟排程佇列執行引擎（自動跳過缺料/無效步驟） ==================== */
+function advanceQueueStep() {
+  if (!S.stepQueue.length) return;
+  S.stepIdx += 1;
+  if (S.stepIdx >= S.stepQueue.length) {
+    if (S.loopQueue) {
+      S.stepIdx = 0;
+    } else {
+      S.stepIdx = 0;
+      S.autoSchedule = false;
+      addLog('✅ 微步驟排程佇列已全部執行完畢！', 'c-jade');
+    }
+  }
+}
+
+function skipStepWithReason(reason) {
+  const step = S.stepQueue[S.stepIdx];
+  const def = step ? MICRO_STEP_DEFS[step.type] : null;
+  addLog(`⏭️ 自動跳過步驟【${def ? def.name : ''}】：${reason}。`, 'c-muted');
+  advanceQueueStep();
+}
+
+function executeMicroStepQueue() {
+  if (!S.stepQueue.length) { S.autoSchedule = false; return; }
+
+  if (isStarvingOrDehydrated()) {
+    if (S.thirst <= 0) {
+      if (S.loc === 'home' && (S.inv.water_bag || 0) > 0) {
+        if (S.waterSips <= 0) doRefillWater();
+        doDrink();
+        return;
+      }
+      if ((S.inv.water_bag || 0) > 0 && S.waterSips > 0) { doDrink(); return; }
+      if (S.loc !== 'home') { goLocation('home'); return; }
+    }
+    if (S.hunger <= 0) {
+      const anyFood = Object.keys(S.inv).find(k => (S.inv[k]||0) > 0 && ITEMS[k] && ['staple','cooked','dried','raw_food'].includes(ITEMS[k].cat));
+      if (anyFood) { requestEatFood(anyFood, true); return; }
+      if (S.loc !== 'village') { goLocation('village'); return; }
+      if (S.copper >= ITEMS.ration_cake.buy) {
+        doBuyShop('ration_cake');
+        requestEatFood('ration_cake', true);
+        return;
+      }
+    }
+    return;
+  }
+
+  if (S.pausedTask) {
+    if (S.pausedTask.type === 'meditate' && (S.hunger < 10 || S.thirst < 10)) {
+      // 先補滿飲食再繼續打坐
+    } else {
+      resumePausedTask();
+      return;
+    }
+  }
+
+  if (S.stepIdx >= S.stepQueue.length) S.stepIdx = 0;
+  const step = S.stepQueue[S.stepIdx];
+  const act = step.type;
+
+  if (act === 'eat_drink') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    if ((S.inv.water_bag || 0) > 0 && S.waterSips < maxWaterSips()) doRefillWater();
+    if (S.thirst < 65 && (S.inv.water_bag || 0) > 0) { doDrink(); return; }
+    const readyFood = Object.keys(S.inv).find(k => (S.inv[k]||0) > 0 && ITEMS[k] && ['cooked','staple','dried'].includes(ITEMS[k].cat));
+    if (readyFood && S.hunger < 85) { requestEatFood(readyFood, true); return; }
+    advanceQueueStep();
+  }
+  else if (act === 'farm_patrol') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    let didWork = false;
+    for (let i = 0; i < S.plots.length; i++) {
+      const pl = S.plots[i];
+      if (!pl.open) continue;
+      if (pl.seed && pl.hrs >= CROPS[pl.seed].hours) {
+        doHarvest(i);
+        return;
+      }
+      if (pl.seed && pl.pests) {
+        if (startFarmMicroAction(i, 'pest')) { didWork = true; break; }
+      }
+      if (pl.seed && pl.weeds) {
+        if (startFarmMicroAction(i, 'weed')) { didWork = true; break; }
+      }
+      if (pl.seed && !pl.wet) {
+        if (startFarmMicroAction(i, 'water')) { didWork = true; break; }
+      }
+      if (!pl.seed && pl.targetSeed && (S.inv[pl.targetSeed]||0) > 0) {
+        if (startFarmMicroAction(i, 'plant', pl.targetSeed)) { didWork = true; break; }
+      }
+    }
+    if (!didWork) skipStepWithReason('農田暫無需處理之農活或缺少指定種子');
+  }
+  else if (act === 'dry_prep') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    if (S.dryingRack.length >= DRY_MAX_SLOTS) {
+      skipStepWithReason('風乾架已滿8個');
+      return;
+    }
+    const dryable = Object.keys(S.inv).find(k => (S.inv[k]||0) > 0 && ITEMS[k] && ITEMS[k].dryTo && getFreshStatusSummary(k) && getFreshStatusSummary(k).freshQty > 0);
+    if (dryable) {
+      if (startAirDry(dryable, 8)) advanceQueueStep();
+      else skipStepWithReason('未能放入風乾架');
+    } else {
+      skipStepWithReason('無新鮮可風乾生肉或蔬菜');
+    }
+  }
+  else if (act === 'cook_batch') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    const rawKey = Object.keys(S.inv).find(k => {
+      if ((S.inv[k]||0) <= 0 || !ITEMS[k] || !ITEMS[k].cookTo) return false;
+      const fs = getFreshStatusSummary(k);
+      return !fs || fs.freshQty > 0;
+    });
+    if (rawKey) {
+      if (doCookRaw(rawKey)) return;
+      skipStepWithReason('食材未能烹調');
+    } else {
+      skipStepWithReason('無新鮮可烹調食材');
+    }
+  }
+  else if (act === 'butcher_one') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    const bKey = Object.keys(S.inv).find(k => {
+      if ((S.inv[k]||0) <= 0 || !ITEMS[k] || ITEMS[k].cat !== 'body') return false;
+      const fs = getFreshStatusSummary(k);
+      return fs && fs.freshQty > 0;
+    });
+    if (bKey && autoEquipForRole('butcher', 'sub', true)) {
+      if (doButcher(bKey)) advanceQueueStep();
+      else skipStepWithReason('屍體已變壞或無法分解');
+    } else {
+      skipStepWithReason('無新鮮屍體或缺少剝皮小刀');
+    }
+  }
+  else if (act === 'mountain_go') {
+    if (S.injury || curWeight() >= maxWeight() * 0.9 || (S.hp / maxHp()) * 100 <= S.retreatHpPct) {
+      if (S.loc !== 'home') { goLocation('home'); return; }
+      doQuickStoreMats(true);
+      skipStepWithReason('負重接近上限或需休養，已返屋企卸貨');
+      return;
+    }
+    if (!['woods','forest','abyss'].includes(S.loc)) { goLocation('woods'); return; }
+    if (startHunt(true)) advanceQueueStep();
+    else skipStepWithReason('精力或工具不足，無法上山');
+  }
+  else if (act === 'woodcut_trip') {
+    if (curWeight() >= maxWeight() * 0.9) {
+      if (S.loc !== 'home') { goLocation('home'); return; }
+      doQuickStoreMats(true);
+      skipStepWithReason('負重已滿，已返屋企卸貨');
+      return;
+    }
+    if (S.loc !== 'foot') { goLocation('foot'); return; }
+    if (!autoEquipForRole('wood', 'main', true)) { skipStepWithReason('無可用伐木工具'); return; }
+    doWoodcut();
+    advanceQueueStep();
+  }
+  else if (act === 'mining_trip') {
+    if (S.injury || curWeight() >= maxWeight() * 0.9 || (S.hp / maxHp()) * 100 <= S.retreatHpPct) {
+      if (S.loc !== 'home') { goLocation('home'); return; }
+      doQuickStoreMats(true);
+      skipStepWithReason('負重已滿或需休養，已返屋企卸貨');
+      return;
+    }
+    if (S.loc !== 'mine') { goLocation('mine'); return; }
+    if (!autoEquipForRole('mine', 'main', true)) { skipStepWithReason('無可用粗鐵鎬'); return; }
+    doMining();
+    advanceQueueStep();
+  }
+  else if (act === 'meditate') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    if (S.hunger < 10 || S.thirst < 10) {
+      if (S.thirst < 10 && (S.inv.water_bag || 0) > 0) {
+        if (S.waterSips <= 0) doRefillWater();
+        doDrink();
+        return;
+      }
+      const f = Object.keys(S.inv).find(k => (S.inv[k]||0) > 0 && ITEMS[k] && ['cooked','dried','staple','raw_food'].includes(ITEMS[k].cat));
+      if (S.hunger < 10 && f) {
+        requestEatFood(f, true);
+        return;
+      }
+      addLog('⚠️ 微步驟排程到達【打坐修煉】，但飽食或口渴少於 10 且缺乏飲食補給，已暫停排程並提示先吃喝補滿！', 'c-gold');
+      S.autoSchedule = false;
+      return;
+    }
+    const mins = Math.max(60, step.mins || 60);
+    if (startMeditation(mins)) advanceQueueStep();
+  }
+  else if (act === 'rest') {
+    if (S.loc !== 'home') { goLocation('home'); return; }
+    const mins = Math.max(15, step.mins || 30);
+    startAction('rest', `行程：靜臥調息 (${mins}分鐘)`, mins);
+    advanceQueueStep();
+  }
+}
+
+function startMeditation(mins) {
+  if (checkStarveLock('打坐修煉')) return false;
+  if (S.loc !== 'home') {
+    addLog('🧘 必須返到【青石鎮外茅屋】靜室先可以安心打坐修煉。', 'c-gold');
+    return false;
+  }
+  const actualMins = Math.max(60, mins || 60);
+  if (S.hunger < 10 || S.thirst < 10) {
+    addLog(`⚠️ 飽食度（${Math.round(S.hunger)}）或口渴度（${Math.round(S.thirst)}）少於 10！打坐每次最少 1 小時，請先吃喝補滿先可以入定打坐！`, 'c-red');
+    return false;
+  }
+  return startAction('meditate', `茅屋打坐吐納 (${actualMins}分鐘・飢渴消耗減半)`, actualMins, { mins: actualMins });
+}
+
+/* ==================== 17. 今日生活總結卡 ==================== */
+function showDailySummaryModal() {
+  if (!dayTracker) return;
+  const cultDiff = r2(S.cultPct - dayTracker.startCult);
+  const coinDiff = S.copper - dayTracker.startCopper;
+  const itemsList = Object.entries(dayTracker.itemsGained);
+  const itemsHtml = itemsList.length ? itemsList.map(([k,v]) => `${k} +${v}`).join('、') : '平穩度日，無新增物資';
+  const skHtml = dayTracker.skillUps.length ? dayTracker.skillUps.join('、') : '熟練度穩步累積中';
+  const toolSummary = S.toolList.filter(t => t.loc.startsWith('eq_')).map(t => `${getEqSpec(t).name}(${Math.round(t.dur)}%)`).join('、') || '無';
+
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="sub-box">
+      <div class="xs c-violet bold">✨ 修為與境界</div>
+      <div class="sm mt2">當前境界：<b>${getRealmLabel()}</b></div>
+      <div class="xs c-jade mt2">修為進度：${S.cultPct.toFixed(2)}%（本輪 ${cultDiff >= 0 ? '+'+cultDiff.toFixed(2) : cultDiff.toFixed(2)}%）</div>
+    </div>
+    <div class="sub-box">
+      <div class="xs c-gold bold">🪙 銅錢與物資收穫</div>
+      <div class="sm mt2">銅錢結餘：<b>${S.copper} 文</b>（${coinDiff >= 0 ? '+'+coinDiff : coinDiff}）</div>
+      <div class="xs c-muted mt2">${itemsHtml}</div>
+    </div>
+    <div class="sub-box">
+      <div class="xs c-jade bold">🌿 生活技藝精進</div>
+      <div class="sm mt2">${skHtml}</div>
+      <div class="xs c-muted mt2">儲物箱負重：${curChestWeight().toFixed(1)} / ${CHEST_MAX_WEIGHT.toFixed(1)} 斤</div>
+    </div>
+    <div class="sub-box">
+      <div class="xs c-sky bold">🔧 穿戴裝備與耐久</div>
+      <div class="xs mt2">${toolSummary}</div>
+      <div class="xs c-muted mt2">${dayTracker.events.length ? dayTracker.events.join('；') : '一切平安順遂'}</div>
+    </div>
+  `;
+  document.getElementById('modalSummary').classList.add('show');
+}
+
+/* ==================== 18. 介面渲染引擎 ==================== */
+function fmtSecs(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+}
+
+function updateHeader() {
+  const now = simNow();
+  document.getElementById('hdrRealm').textContent = getRealmLabel();
+  document.getElementById('hdrLoc').textContent = `📍 ${LOCATIONS[S.loc].name}`;
+  document.getElementById('hdrWeather').textContent = weather.text;
+  document.getElementById('hdrCoin').textContent = `🪙 ${S.copper}文`;
+  document.getElementById('hdrWeight').textContent = `⚖️ ${curWeight().toFixed(1)} / ${maxWeight().toFixed(1)}斤`;
+  const maxSips = maxWaterSips();
+  S.waterSips = Math.min(S.waterSips || 0, maxSips);
+  document.getElementById('hdrWater').textContent = maxSips > 0 ? `💧 水袋 ${S.waterSips}/${maxSips}` : '💧 無水袋';
+  document.getElementById('hdrClock').textContent = `香港時間 ${getHKTime(now)}`;
+
+  const mhp = maxHp();
+  document.getElementById('txtHp').textContent = `${Math.round(S.hp)} / ${mhp}`;
+  document.getElementById('barHp').style.width = `${Math.min(100, (S.hp / mhp) * 100)}%`;
+  document.getElementById('txtHunger').textContent = `${Math.round(S.hunger)} / 100`;
+  document.getElementById('barHunger').style.width = `${S.hunger}%`;
+  document.getElementById('txtThirst').textContent = `${Math.round(S.thirst)} / 100`;
+  document.getElementById('barThirst').style.width = `${S.thirst}%`;
+
+  [1, 10, 60].forEach(sp => {
+    const el = document.getElementById('spd' + sp);
+    if (el) el.className = 'btn btn-sm ' + (S.timeSpeed === sp ? 'btn-sky' : '');
+  });
+
+  document.getElementById('starveWarnBox').style.display = isStarvingOrDehydrated() ? 'block' : 'none';
+
+  const pBox = document.getElementById('pausedBox');
+  if (S.pausedTask) {
+    pBox.style.display = 'block';
+    document.getElementById('pausedLabel').textContent = `⏸️ 已暫停工作：【${S.pausedTask.label}】（尚餘約 ${Math.ceil(S.pausedTask.remMs/60000)} 分鐘進度）`;
+  } else {
+    pBox.style.display = 'none';
+  }
+
+  const aBox = document.getElementById('actionBox');
+  if (S.task) {
+    aBox.style.display = 'block';
+    document.getElementById('actionLabel').textContent = `⏳ ${S.task.label}`;
+    const remSec = (S.task.endMs - now) / 1000;
+    const totSec = Math.max(1, (S.task.endMs - S.task.startMs) / 1000);
+    const pct = Math.max(0, Math.min(100, ((totSec - remSec) / totSec) * 100));
+    document.getElementById('actionRemain').textContent = `剩餘 ${fmtSecs(remSec)}`;
+    document.getElementById('actionBar').style.width = `${pct}%`;
+  } else {
+    aBox.style.display = 'none';
+  }
+}
+
+function renderAll() {
+  updateHeader();
+  const isHome = S.loc === 'home';
+  const starved = isStarvingOrDehydrated();
+
+  if (activeTab === 'char') {
+    const mhp = maxHp();
+    const eq = getEquipBonuses();
+    const hasWaterBag = (S.inv.water_bag || 0) > 0;
+    const medLowWarn = (S.hunger < 10 || S.thirst < 10);
+    const readyBreakthrough = S.cultPct >= 100;
+
+    document.getElementById('view-char').innerHTML = `
+      <div class="flex-between mb2">
+        <h3 class="bold c-gold">👤 凡人修仙面板（${getRealmLabel()}）</h3>
+        <span class="xs c-muted">門檻倍率：×${S.expScale.toFixed(2)} ｜ 三餐：早${S.meals.b?'✅':'⬜'} 午${S.meals.l?'✅':'⬜'} 晚${S.meals.d?'✅':'⬜'}</span>
+      </div>
+
+      ${readyBreakthrough ? `<div class="sub-box mb2 xs c-gold bold" style="background:rgba(234,179,73,0.16);border-color:#eab349;">
+        🌟 【修為圓滿・可突破境界】當前修為已達 ${S.cultPct.toFixed(2)}%，繼續打坐吐納或煉化天材地寶即可衝擊下一重境界！
+      </div>` : ''}
+
+      ${S.injury ? `<div class="sub-box mb2 flex-between" style="background:rgba(248,113,113,0.15);border-color:#f87171;">
+        <div>
+          <b class="xs c-red">🩹 傷勢：【${S.injury.name}】</b> — <span class="xs c-muted">${S.injury.desc}</span>
+          <div class="xs c-jade mt2">康復進度：每日自然調養或服用回春堂療傷藥均可縮短剩餘時間</div>
+        </div>
+        <b class="xs c-gold">尚需 ${S.injury.days.toFixed(1)} 日（約${Math.ceil(S.injury.days*24)}小時）</b>
+      </div>` : ''}
+
+      <div class="sub-box mb2">
+        <div class="flex-between xs">
+          <span class="bold c-violet">✨ 當前境界修為進度（滿 100% 突破）</span>
+          <b class="c-violet">${S.cultPct.toFixed(2)} %</b>
+        </div>
+        <div class="bar-bg" style="height:10px;"><div class="bar-fill" style="width:${Math.min(100,S.cultPct)}%;background:linear-gradient(90deg,#8b5cf6,#eab349);"></div></div>
+        <div class="xs c-muted mt2">打怪無修為經驗；需靠打坐吐納（每次最少1小時）、生活歷練、食用高階靈肉或煉化珍寶慢慢積累。</div>
+      </div>
+
+      <div class="grid-2 mb2">
+        <div class="sub-box flex-between"><span>💪 力量（負重・攻擊）</span><b>${S.str.toFixed(2)} <span class="xs c-sky">(+攻${eq.atk})</span></b></div>
+        <div class="sub-box flex-between"><span>🦶 敏捷（身法・逃跑）</span><b>${S.agi.toFixed(2)} <span class="xs c-sky">(+裝${eq.agi})</span></b></div>
+        <div class="sub-box flex-between"><span>🛡️ 體質（氣血上限 ${mhp}）</span><b>${S.con.toFixed(2)} <span class="xs c-sky">(+防${eq.def})</span></b></div>
+        <div class="sub-box flex-between"><span>🔮 靈力（修煉效率）</span><b>${S.spi.toFixed(2)} <span class="xs c-sky">(+裝${eq.spi})</span></b></div>
+      </div>
+
+      <div class="sub-box mb2">
+        <div class="flex-between mb2">
+          <span class="bold c-jade">🧘 靜心打坐與日常調養</span>
+          ${medLowWarn ? '<span class="xs c-red bold">⚠️ 飽食或口渴少於 10，請先吃喝補滿先可打坐！</span>' : '<span class="xs c-muted">每次打坐最少 1 小時（飢渴消耗減半）</span>'}
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-violet" data-act="meditate" data-mins="60" ${(!isHome || starved || medLowWarn)?'disabled':''}>🧘 打坐 1 小時</button>
+          <button class="btn btn-violet" data-act="meditate" data-mins="120" ${(!isHome || starved || medLowWarn)?'disabled':''}>🧘 打坐 2 小時</button>
+          <button class="btn btn-sky" data-act="drink" ${!hasWaterBag?'disabled':''}>💧 飲水 (10秒)</button>
+          ${isHome ? `<button class="btn btn-jade" data-act="refill" ${!hasWaterBag?'disabled':''}>⛲ 屋企山泉裝滿水袋</button>` : ''}
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="bold c-sky mb2">🗺️ 步履趕路（全地圖相連）</div>
+        <div class="grid-3">
+          ${Object.values(LOCATIONS).map(l => {
+            const here = S.loc === l.id;
+            const mins = calcTravelMins(l.id);
+            const lockByStarve = starved && l.id !== 'village' && l.id !== 'home';
+            return `<div class="sub-box" style="${here?'border-color:#34d399;':''}">
+              <div class="flex-between"><b class="sm">${l.name}</b>${here?'<span class="tag c-jade">所在</span>':''}</div>
+              <div class="xs c-muted mt2">${l.desc}</div>
+              <div class="mt2">
+                ${here ? `<button class="btn btn-sm" disabled style="width:100%;">目前身處此地</button>` :
+                  `<button class="btn btn-sm btn-sky" data-act="go" data-id="${l.id}" ${lockByStarve?'disabled':''} style="width:100%;">👣 前往 (${mins}分鐘)</button>`}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  else if (activeTab === 'bag') {
+    const bagKeys = Object.keys(S.inv).filter(k => (S.inv[k]||0) > 0);
+    const chestKeys = Object.keys(S.chest).filter(k => (S.chest[k]||0) > 0);
+    const cW = curChestWeight();
+    document.getElementById('view-bag').innerHTML = `
+      <div class="flex-between mb2">
+        <h3 class="bold c-jade">🎒 隨身背囊（${curWeight().toFixed(1)} / ${maxWeight().toFixed(1)} 斤・滿載自動返屋企卸貨）</h3>
+        ${isHome ? `<div class="flex-row">
+          <button class="btn btn-sm btn-sky" data-act="quickStore">📦 一鍵存入全部物資</button>
+          <button class="btn btn-sm btn-jade" data-act="quickPrep">🎒 一鍵補齊出門補給</button>
+        </div>` : '<span class="xs c-muted">返到茅屋可使用儲物箱一鍵整理</span>'}
+      </div>
+
+      <div class="grid-2 mb2">
+        ${bagKeys.length ? bagKeys.map(k => {
+          const it = ITEMS[k];
+          const isEdible = ['staple','raw_food','raw_meat','cooked','dried'].includes(it.cat);
+          const hasGrade = ['cooked','herb','med'].includes(it.cat) && (S.itemGrades[k] || 0) > 0;
+          const g = GRADES[S.itemGrades[k] || 0];
+          const cd = it.cat === 'cooked' ? getFoodCooldownMins(k) : 0;
+          const prefix = (it.cat === 'cooked' || hasGrade) ? `<span class="${g.css}">[${g.name}]</span> ` : '';
+          const cdBadge = cd > 0 ? ` <span class="tag c-gold">冷卻剩${cd}分</span>` : '';
+          const qtyLabel = k === 'water_bag' ? `x${S.inv[k]} (剩${S.waterSips}/${maxWaterSips()}次)` : `x${S.inv[k]}`;
+
+          const fs = getFreshStatusSummary(k);
+          let freshBadge = '';
+          if (fs) {
+            freshBadge = fs.freshQty > 0
+              ? ` <span class="tag c-jade">${fs.remStr}</span>`
+              : ` <span class="tag c-red">⚠️ 已變壞(不可煮食/分解)</span>`;
+          }
+
+          return `<div class="sub-box flex-between">
+            <div>
+              <b class="sm">${prefix}${it.name} ${qtyLabel}${cdBadge}${freshBadge}</b>
+              <div class="xs c-muted">${it.desc}</div>
+            </div>
+            <div class="flex-row">
+              ${it.cat==='drink' ? `<button class="btn btn-sm btn-sky" data-act="drink">飲水(10秒)</button>` : ''}
+              ${(it.cat==='drink' && isHome) ? `<button class="btn btn-sm btn-jade" data-act="refill">⛲ 裝滿</button>` : ''}
+              ${isEdible ? `<button class="btn btn-sm btn-jade" data-act="eat" data-id="${k}">${it.cat==='cooked'?'享用':'直接食'}(${it.eatMin}分)</button>` : ''}
+              ${it.cat==='med' ? `<button class="btn btn-sm btn-jade" data-act="useMed" data-id="${k}">💊 服用</button>` : ''}
+              ${(isHome && k!=='water_bag') ? `<button class="btn btn-sm" data-act="store" data-id="${k}">存入箱</button>` : ''}
+            </div>
+          </div>`;
+        }).join('') : '<div class="xs c-muted">隨身背囊空空如也。</div>'}
+      </div>
+
+      <div class="flex-between mt2 mb2">
+        <h3 class="bold c-gold">📦 屋企儲物箱（重量上限：${cW.toFixed(1)} / ${CHEST_MAX_WEIGHT.toFixed(1)} 斤）</h3>
+        <span class="xs ${cW>=CHEST_MAX_WEIGHT?'c-red bold':'c-muted'}">${cW>=CHEST_MAX_WEIGHT?'已達150斤上限！':'最多可放150斤'}</span>
+      </div>
+      <div class="bar-bg mb2"><div class="bar-fill" style="width:${Math.min(100,(cW/CHEST_MAX_WEIGHT)*100)}%;background:${cW>=CHEST_MAX_WEIGHT?'#f87171':'#eab349'};"></div></div>
+      ${!isHome ? '<div class="sub-box xs c-muted">⚠️ 你目前身處野外，必須返到【青石鎮外茅屋】先可以打開儲物箱存取物品。</div>' : `
+        <div class="grid-2">
+          ${chestKeys.length ? chestKeys.map(k => {
+            const it = ITEMS[k];
+            const fs = getFreshStatusSummary(k);
+            const fTxt = fs ? (fs.freshQty > 0 ? ` (${fs.remStr})` : ' [已變壞]') : '';
+            return `<div class="sub-box flex-between">
+              <div><b class="sm c-gold">${it.name} x${S.chest[k]}${fTxt}</b><div class="xs c-muted">單件重 ${it.w}斤</div></div>
+              <button class="btn btn-sm btn-sky" data-act="withdraw" data-id="${k}">取出入背囊</button>
+            </div>`;
+          }).join('') : '<div class="xs c-muted">儲物箱暫無其他雜物（工具與裝備請於【⚔️ 裝備】分頁查看）。</div>'}
+        </div>
+      `}
+
+      <h3 class="bold c-violet mt2 mb2">💎 珍稀內丹與異寶（八階品級）</h3>
+      <div class="grid-2">
+        ${S.treasures.length ? S.treasures.map((tr, idx) => {
+          const g = GRADES[tr.gradeIdx];
+          return `<div class="sub-box flex-between">
+            <div><b class="sm ${g.css}">${tr.name}</b><div class="xs c-muted">${g.color}色品階・煉化修為 +${g.cultPct}%</div></div>
+            <button class="btn btn-sm btn-violet" data-act="absorb" data-idx="${idx}" ${starved?'disabled':''}>✨ 煉化</button>
+          </div>`;
+        }).join('') : '<div class="xs c-muted">暫無珍寶，分解高階獵物或妖獸屍體時有機會剖出。</div>'}
+      </div>
+    `;
+  }
+  else if (activeTab === 'equip') {
+    const eq = getEquipBonuses();
+    document.getElementById('view-equip').innerHTML = `
+      <div class="flex-between mb2">
+        <h3 class="bold c-gold">⚔️ 全身裝備與工具耐久</h3>
+        <span class="xs c-sky">總攻擊 +${eq.atk} ｜ 總防禦 +${eq.def} ｜ 負重上限 +${eq.carry}斤</span>
+      </div>
+
+      <div class="grid-2 mb2">
+        ${EQUIP_SLOTS.map(sl => {
+          const inst = getEquippedTool(sl.key);
+          const sp = inst ? getEqSpec(inst) : null;
+          return `<div class="sub-box">
+            <div class="xs c-muted">${sl.label}</div>
+            ${inst ? `
+              <div class="flex-between mt2">
+                <b class="sm c-jade">${sp.name}</b>
+                <span class="xs ${inst.dur<25?'c-red bold':'c-gold'}">耐久 ${Math.round(inst.dur)}%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${inst.dur}%;background:${inst.dur<25?'#ef4444':'#34d399'};"></div></div>
+              <div class="xs c-muted mt2">${sp.desc}</div>
+            ` : `<div class="sm c-muted mt2">（空置）</div>`}
+          </div>`;
+        }).join('')}
+      </div>
+
+      <h3 class="bold c-sky mb2">🧰 背囊與儲物箱內之裝備／工具（支援自己用材料維修）</h3>
+      <div class="grid-2">
+        ${S.toolList.map(inst => {
+          const sp = getEqSpec(inst);
+          const isEq = inst.loc && inst.loc.startsWith('eq_');
+          const matId = sp.repairMat || 'wood_mat';
+          const locTxt = isEq ? '已穿戴' : (inst.loc === 'chest' ? '儲物箱' : '背囊');
+          return `<div class="sub-box">
+            <div class="flex-between">
+              <b class="sm">${sp.name} <span class="tag">${locTxt}</span></b>
+              <span class="xs ${inst.dur<25?'c-red':'c-jade'}">耐久 ${Math.round(inst.dur)}%</span>
+            </div>
+            <div class="xs c-muted mt2">${sp.desc}</div>
+            <div class="flex-row mt2">
+              ${!isEq ? `<button class="btn btn-sm btn-sky" data-act="equipInst" data-uid="${inst.uid}">穿戴裝備</button>` : ''}
+              ${(isHome && inst.loc !== 'chest') ? `<button class="btn btn-sm" data-act="storeInst" data-uid="${inst.uid}">存入箱</button>` : ''}
+              ${inst.dur < 100 ? `<button class="btn btn-sm btn-jade" data-act="selfRepair" data-uid="${inst.uid}" ${starved?'disabled':''}>🔧 自己修(耗${ITEMS[matId].name}x1)</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+  else if (activeTab === 'life') {
+    document.getElementById('view-life').innerHTML = `
+      <div class="sub-nav">
+        ${LIFE_SUBTABS.map(st => `<div class="sub-tab ${activeLifeSub===st.id?'active':''}" data-sub="${st.id}">${st.label}</div>`).join('')}
+      </div>
+      <div id="lifeSubBody">${renderLifeSubContent()}</div>
+    `;
+  }
+  else if (activeTab === 'sched') {
+    document.getElementById('view-sched').innerHTML = `
+      <div class="flex-between mb2">
+        <h3 class="bold c-gold">📅 微步驟排程佇列（自由組合小步驟・不浪費時間）</h3>
+        <div class="flex-row">
+          <button class="btn btn-sm ${S.autoSchedule?'btn-red':'btn-jade'}" id="btnToggleAuto">${S.autoSchedule?'⏸️ 暫停自動執行':'▶️ 啟動微步驟自動執行'}</button>
+          <button class="btn btn-sm btn-gold" id="btnSimDay">⏩ 模擬推演今日生活 (24h)</button>
+        </div>
+      </div>
+
+      <div class="sub-box mb2 flex-between">
+        <div class="flex-row">
+          <span class="xs c-muted">撤退氣血線：</span>
+          <input type="number" id="inpRetreat" min="15" max="85" value="${S.retreatHpPct}" style="width:52px;" />%
+          <label class="xs c-sky" style="margin-left:8px;"><input type="checkbox" id="chkLoopQueue" ${S.loopQueue?'checked':''}/> 循環執行佇列</label>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-sm" data-act="presetQueue" data-preset="balanced">⚖️ 農獵風乾循環</button>
+          <button class="btn btn-sm" data-act="presetQueue" data-preset="cult">🧘 專注打坐流</button>
+          <button class="btn btn-sm" data-act="presetQueue" data-preset="miner">⛏️ 伐木採礦流</button>
+        </div>
+      </div>
+
+      <div class="sub-box mb2 flex-row">
+        <span class="xs c-jade bold">➕ 新增小步驟：</span>
+        <select id="selNewStep" style="flex:1;min-width:200px;">
+          ${Object.values(MICRO_STEP_DEFS).map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+        </select>
+        <input type="number" id="inpNewStepMins" value="60" min="5" max="480" style="width:64px;" title="持續分鐘數" />
+        <span class="xs c-muted">分鐘</span>
+        <button class="btn btn-sm btn-jade" data-act="addStep">加入佇列</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${S.stepQueue.map((st, idx) => {
+          const def = MICRO_STEP_DEFS[st.type] || MICRO_STEP_DEFS.meditate;
+          const isCur = idx === S.stepIdx;
+          return `<div class="sub-box flex-between" style="${isCur?'border-color:#eab349;background:#222c3a;':''}">
+            <div class="flex-row">
+              <span class="tag ${isCur?'c-gold':'c-muted'}">${isCur?'👉 當前':'#'+(idx+1)}</span>
+              <b class="sm">${def.name}</b>
+              ${!def.fixed ? `<span class="tag c-sky">${st.mins} 分鐘</span>` : ''}
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-sm" data-act="stepUp" data-idx="${idx}" ${idx===0?'disabled':''}>↑</button>
+              <button class="btn btn-sm" data-act="stepDown" data-idx="${idx}" ${idx===S.stepQueue.length-1?'disabled':''}>↓</button>
+              <button class="btn btn-sm btn-red" data-act="stepDel" data-idx="${idx}">✕</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+function renderSkillHeader(skId) {
+  const m = SKILL_META[skId];
+  const lv = skillLv(skId);
+  const pct = skillPct(skId);
+  return `
+    <div class="sub-box mb2">
+      <div class="flex-between">
+        <b class="sm c-jade">${m.name} Lv.${lv}（熟練度：${pct.toFixed(2)}%）</b>
+        <span class="xs c-muted">滿 100.00% 升級（LV越高越難升）</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,pct)}%;background:#34d399;"></div></div>
+      <div class="xs c-muted mt2">✨ LV加成：${m.bonus}</div>
+    </div>
+  `;
+}
+
+function renderLifeSubContent() {
+  const isHome = S.loc === 'home';
+  const starved = isStarvingOrDehydrated();
+
+  if (activeLifeSub === 'farm') {
+    const seedKeys = Object.keys(ITEMS).filter(k => ITEMS[k].cat === 'seed');
+    return `
+      ${renderSkillHeader('farming')}
+      <div class="xs c-muted mb2">💡 每格田可獨立設定目標種子；<b>放種子、淋水、除草、驅蟲各需 10 分鐘</b>，生蟲會減慢生長，自動行程會自動打理！農作物最少需 1 日 (24h) 成熟，收成有機會出本作物種子（收成後最多放 5 日變壞）。</div>
+      <div class="grid-2">
+        ${S.plots.map((pl, idx) => {
+          if (!pl.open) {
+            return `<div class="sub-box flex-between">
+              <div><b class="sm c-muted">🔒 第 ${idx+1} 號未開墾荒地</b><div class="xs c-muted">需花費 ${pl.unlockCost} 文開墾</div></div>
+              <button class="btn btn-sm btn-gold" data-act="unlockPlot" data-idx="${idx}" ${(!isHome || starved)?'disabled':''}>開墾(${pl.unlockCost}文)</button>
+            </div>`;
+          }
+          const c = pl.seed ? CROPS[pl.seed] : null;
+          const pct = c ? Math.min(100, Math.round((pl.hrs / c.hours) * 100)) : 0;
+          const ready = c && pl.hrs >= c.hours;
+          return `<div class="sub-box">
+            <div class="flex-between">
+              <b class="sm c-jade">🌱 第 ${idx+1} 號靈田：${c ? c.name : '空置休耕'}</b>
+              <div class="flex-row">
+                <span class="xs c-muted">指定：</span>
+                <select class="selPlotTarget" data-idx="${idx}">
+                  ${seedKeys.map(sk => `<option value="${sk}" ${pl.targetSeed===sk?'selected':''}>${ITEMS[sk].name}(存${S.inv[sk]||0})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            ${c ? `
+              <div class="xs mt2 ${ready?'c-gold bold':'c-muted'}">
+                生長：${pl.hrs.toFixed(1)} / ${c.hours} 小時 (${pct}%)
+                ${pl.wet?'💧濕潤':'🏜️乾燥'}
+                ${pl.weeds?'🌿有雜草':''}
+                ${pl.pests?'<b class="c-red">🐛生蟲中!</b>':''}
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${ready?'#eab349':'#34d399'};"></div></div>
+              <div class="flex-row mt2">
+                ${ready ? `<button class="btn btn-sm btn-gold" data-act="harvest" data-idx="${idx}" ${(!isHome||starved)?'disabled':''}>🌾 收割作物</button>` : `
+                  <button class="btn btn-sm btn-sky" data-act="farmAct" data-sub="water" data-idx="${idx}" ${(!isHome||starved||pl.wet)?'disabled':''}>💧 淋水(10分)</button>
+                  <button class="btn btn-sm btn-jade" data-act="farmAct" data-sub="weed" data-idx="${idx}" ${(!isHome||starved||!pl.weeds)?'disabled':''}>🌿 除草(10分)</button>
+                  <button class="btn btn-sm btn-red" data-act="farmAct" data-sub="pest" data-idx="${idx}" ${(!isHome||starved||!pl.pests)?'disabled':''}>🐛 驅蟲(10分)</button>
+                `}
+              </div>
+            ` : `
+              <div class="flex-row mt2">
+                <button class="btn btn-sm btn-jade" data-act="farmAct" data-sub="plant" data-idx="${idx}" ${(!isHome||starved)?'disabled':''}>🌱 放指定種子(10分)</button>
+              </div>
+            `}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'mountain') {
+    const edibleOpts = Object.keys(ITEMS).filter(k => ['staple','cooked','dried','raw_food'].includes(ITEMS[k].cat));
+    const findPct = Math.round(calcHuntFindProb() * 100);
+    const emptyPct = 100 - findPct;
+    const gLv = skillLv('gathering');
+    const gPct = skillPct('gathering');
+    const hLv = skillLv('hunting');
+    const hPct = skillPct('hunting');
+    const gatherPct = Math.round(Math.min(92, 58 + (gLv - 1) * 5));
+
+    return `
+      <div class="grid-2 mb2">
+        <div class="sub-box">
+          <div class="flex-between"><b class="sm c-gold">🏹 狩獵術 Lv.${hLv}（熟練度：${hPct.toFixed(2)}%）</b><span class="xs c-sky">尋獲率 ${findPct}%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,hPct)}%;background:#f87171;"></div></div>
+          <div class="xs c-muted mt2">LV越高越難升，但提高1小時搜尋找怪率、首擊傷害與逃跑成功率</div>
+        </div>
+        <div class="sub-box">
+          <div class="flex-between"><b class="sm c-jade">🌿 採摘術 Lv.${gLv}（熟練度：${gPct.toFixed(2)}%）</b><span class="xs c-jade">採藥率 ${gatherPct}%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,gPct)}%;background:#34d399;"></div></div>
+          <div class="xs c-muted mt2">LV越高越難升，但提高尋獲草藥率與八階高品級藥材機率</div>
+        </div>
+      </div>
+
+      <div class="sub-box mb2">
+        <div class="flex-between">
+          <b class="sm c-gold">📊 上山狩獵／採摘掉落面板（搜尋 1 小時後自動打怪，不必手動點）</b>
+          <div class="flex-row">
+            <span class="xs c-muted">自動進食(<55%飽食)：</span>
+            <select id="selAutoEat">
+              <option value="none" ${S.autoEatFood==='none'?'selected':''}>不自動進食</option>
+              ${edibleOpts.map(k => `<option value="${k}" ${S.autoEatFood===k?'selected':''}>${ITEMS[k].name} (現有${S.inv[k]||0})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid-2 xs mt2">
+          <div>🎯 狩獵尋獲率：<b class="c-jade">${findPct}%</b>（空手率：<b class="c-muted">${emptyPct}%</b>）｜ 逃跑率：<b class="c-sky">${calcEscapeProb()}%</b></div>
+          <div>📦 擊殺掉落：<b class="c-gold">100% 獵物屍體(整隻・限2日保鮮)</b>，須屠宰拆肉皮</div>
+          <div>🌿 採摘規則：按地圖等級出對應藥材，分八階品質（凡品～神品）</div>
+          <div>🎒 負重提示：滿載會<b>自動返屋企放低</b>，儲物箱上限 <b>${CHEST_MAX_WEIGHT} 斤</b></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        ${['woods','forest','abyss'].map(z => {
+          const l = LOCATIONS[z];
+          const here = S.loc === z;
+          const preyList = ENEMIES[z].map(e => `${e.name}(${e.weight}%)`).join('、');
+          const herbTier = l.tier === 1 ? '初級草藥(凡品~良品)' : (l.tier === 2 ? '中級草藥(良品~精品)' : '高級靈草(精品~神品)');
+          return `<div class="sub-box">
+            <b class="sm c-red">⛰️ ${l.name}</b>
+            <div class="xs c-muted mt2">獵物：${preyList}</div>
+            <div class="xs c-jade mt2">草藥：${herbTier}</div>
+            <div class="flex-row mt2">
+              ${here ? `
+                <button class="btn btn-sm btn-red" data-act="hunt" data-also="0" ${starved?'disabled':''}>🏹 狩獵 (1小時)</button>
+                <button class="btn btn-sm btn-jade" data-act="gather" ${starved?'disabled':''}>🌿 採摘 (3分)</button>
+                <button class="btn btn-sm btn-gold" data-act="hunt" data-also="1" ${starved?'disabled':''}>🏹+🌿 狩獵兼採摘 (1小時)</button>
+              ` : `<button class="btn btn-sm btn-sky" data-act="go" data-id="${z}" ${starved?'disabled':''}>👣 前往 (${calcTravelMins(z)}分)</button>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'wood') {
+    const here = S.loc === 'foot';
+    return `
+      ${renderSkillHeader('carpentry')}
+      <div class="sub-box flex-between">
+        <div>
+          <b class="sm c-jade">🪓 青石山腳伐木場</b>
+          <div class="xs c-muted mt2">配備木柄柴刀或粗鐵伐木斧方可斬樹，產出普通木材與堅韌硬木（負重滿自動返屋企卸貨）。</div>
+        </div>
+        ${here ? `<button class="btn btn-jade" data-act="woodcut" ${starved?'disabled':''}>🪓 揮斧伐木 (3分鐘)</button>`
+               : `<button class="btn btn-sky" data-act="go" data-id="foot" ${starved?'disabled':''}>👣 前往青石山腳 (${calcTravelMins('foot')}分)</button>`}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'mine') {
+    const here = S.loc === 'mine';
+    return `
+      ${renderSkillHeader('smithing')}
+      <div class="sub-box flex-between">
+        <div>
+          <b class="sm c-sky">⛏️ 黑石礦山採礦場</b>
+          <div class="xs c-muted mt2">需配備<b>粗鐵鎬</b>！可能空手而回、掘出山石／粗鐵礦石（賣畀張鐵匠鋪最高價），或驚動<b>小礦蟲</b>（擊敗必掉小礦蟲屍體）。</div>
+        </div>
+        ${here ? `<button class="btn btn-sky" data-act="mining" ${starved?'disabled':''}>⛏️ 揮鎬採礦 (4分鐘)</button>`
+               : `<button class="btn btn-sky" data-act="go" data-id="mine" ${starved?'disabled':''}>👣 前往黑石礦山 (${calcTravelMins('mine')}分)</button>`}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'butcher') {
+    const bodies = Object.keys(S.inv).filter(k => (S.inv[k]||0) > 0 && ITEMS[k] && ITEMS[k].cat === 'body');
+    return `
+      ${renderSkillHeader('butchery')}
+      <div class="sub-box xs c-gold mb2">⚠️ 所有屍體最多保存 <b>2 日 (48 小時)</b>；超過 2 日變壞後<b>不可再分解</b>，且坊市回收價大幅降低！</div>
+      <div class="grid-2">
+        ${bodies.length ? bodies.map(k => {
+          const b = ITEMS[k];
+          const fs = getFreshStatusSummary(k);
+          const isFresh = fs && fs.freshQty > 0;
+          const statusText = isFresh ? fs.remStr : '❌ 已變壞（不可分解，只可低價賣出）';
+          return `<div class="sub-box flex-between">
+            <div>
+              <b class="sm ${isFresh?'c-jade':'c-red'}">${b.name} x${S.inv[k]}</b>
+              <div class="xs ${isFresh?'c-sky':'c-red'}">${statusText}</div>
+              <div class="xs c-muted">${b.desc}</div>
+            </div>
+            <button class="btn btn-sm btn-jade" data-act="butcher" data-id="${k}" ${(!isHome || starved || !isFresh)?'disabled':''}>🔪 分解(${b.bMin}分)</button>
+          </div>`;
+        }).join('') : '<div class="sub-box xs c-muted">隨身背囊暫無完整屍體待分解（若放咗喺儲物箱請先取出）。</div>'}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'dry') {
+    const dryCandidates = Object.keys(S.inv).filter(k => {
+      if ((S.inv[k]||0) <= 0 || !ITEMS[k] || !ITEMS[k].dryTo) return false;
+      const fs = getFreshStatusSummary(k);
+      return fs && fs.freshQty > 0;
+    });
+    const now = simNow();
+    return `
+      <div class="parchment-box xs mb2">
+        <b>🌬️ 茅屋風乾架（純保存設施・無技能經驗）</b><br>
+        1. 只可放入<b>新鮮未變壞</b>嘅生肉或蔬菜農作物；<b>每次最多放 ${DRY_MAX_SLOTS} 個</b>。<br>
+        2. 每次動手掛曬需時 <b>${DRY_PREP_MINS} 分鐘（1 小時）</b>，掛好後需風乾 <b>${DRY_CURE_HRS} 小時（1 日）</b>方成乾貨。<br>
+        3. 製成之「風乾肉乾／菜乾」<b>無限期保存永不變壞</b>，但<b>本身加成與坊市賣價比新鮮少 40%</b>。
+      </div>
+
+      <div class="bold sm c-sky mb2">📌 風乾架晾曬槽（${S.dryingRack.length} / ${DRY_MAX_SLOTS} 格）</div>
+      <div class="grid-2 mb2">
+        ${S.dryingRack.length ? S.dryingRack.map((dr, idx) => {
+          const remHrs = Math.max(0, r2((dr.cureDoneMs - now) / 3600000));
+          const dryStatus = dr.ready ? '✅ 已風乾完成，可收取！' : ('🌬️ 風乾中，尚餘 ' + remHrs.toFixed(1) + ' 小時 (1日)');
+          return `<div class="sub-box flex-between">
+            <div>
+              <b class="sm ${dr.ready?'c-jade':'c-gold'}">${ITEMS[dr.itemId].name} → ${ITEMS[dr.outId].name} x${dr.qty}</b>
+              <div class="xs c-muted">${dryStatus}</div>
+            </div>
+            <button class="btn btn-sm btn-jade" data-act="collectDry" data-idx="${idx}" ${(!isHome || !dr.ready)?'disabled':''}>收取乾貨</button>
+          </div>`;
+        }).join('') : '<div class="sub-box xs c-muted">風乾架目前空置。</div>'}
+      </div>
+
+      <div class="bold sm c-gold mb2">🥩 挑選新鮮生肉或蔬菜入架風乾（每次最多 8 個・需先返茅屋）</div>
+      <div class="grid-2">
+        ${dryCandidates.length ? dryCandidates.map(k => {
+          const it = ITEMS[k];
+          const fs = getFreshStatusSummary(k);
+          const maxCan = Math.min(DRY_MAX_SLOTS - S.dryingRack.length, fs ? fs.freshQty : S.inv[k]);
+          return `<div class="sub-box flex-between">
+            <div>
+              <b class="sm c-jade">${it.name}（新鮮可放 ${fs.freshQty} 個）</b>
+              <div class="xs c-muted">製成【${ITEMS[it.dryTo].name}】・無限期保存・加成與售價少40%</div>
+            </div>
+            <button class="btn btn-sm btn-sky" data-act="startDry" data-id="${k}" data-qty="${maxCan}" ${(!isHome || starved || maxCan<=0)?'disabled':''}>掛曬 x${maxCan} (1小時)</button>
+          </div>`;
+        }).join('') : '<div class="sub-box xs c-muted">隨身背囊暫無新鮮可風乾嘅生肉或蔬菜。</div>'}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'cook') {
+    const cookableList = Object.keys(S.inv).filter(k => (S.inv[k]||0) > 0 && ITEMS[k] && ITEMS[k].cookTo);
+    return `
+      ${renderSkillHeader('cooking')}
+      <div class="sub-box xs c-muted mb2">📌 提示：分解生肉最多放 <b>2 日</b>變壞；蔬菜農作物最多放 <b>5 日</b>變壞。變壞後不可用於烹調，建議及早煮熟或入風乾架製成無限期乾貨。</div>
+      <div class="grid-2">
+        ${cookableList.length ? cookableList.map(k => {
+          const it = ITEMS[k];
+          const fs = getFreshStatusSummary(k);
+          const canCook = !fs || fs.freshQty > 0;
+          const cookStatus = fs ? (canCook ? fs.remStr : '❌ 已變壞（不可烹調）') : ('烹成【' + ITEMS[it.cookTo].name + '】');
+          return `<div class="sub-box flex-between">
+            <div>
+              <b class="sm">${it.name} x${S.inv[k]}</b>
+              <div class="xs ${canCook?'c-sky':'c-red'}">${cookStatus}</div>
+            </div>
+            <button class="btn btn-sm btn-gold" data-act="cook" data-id="${k}" ${(!isHome || starved || !canCook)?'disabled':''}>🔥 煮熟(${it.cookMin}分)</button>
+          </div>`;
+        }).join('') : '<div class="sub-box xs c-muted">暫無可烹調生鮮食材。</div>'}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'alchemy') {
+    const meds = [
+      { id:'med_bleed',  req:'止血草 x2' },
+      { id:'med_blood',  req:'止血草 x1 ＋ 活血花 x2' },
+      { id:'med_spirit', req:'凝氣草 x2 ＋ 百年黃精 x1' }
+    ];
+    return `
+      ${renderSkillHeader('alchemy')}
+      <div class="grid-2">
+        ${meds.map(m => `<div class="sub-box flex-between">
+          <div><b class="sm c-jade">${ITEMS[m.id].name}</b><div class="xs c-muted">配方：${m.req}</div></div>
+          <button class="btn btn-sm btn-jade" data-act="brew" data-id="${m.id}" ${(!isHome || starved)?'disabled':''}>⚗️ 煉製</button>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'craft') {
+    const list = [
+      { id:'basket_sml',  name:'竹編小背簍 (+15斤)',  req:'普通木材 x2' },
+      { id:'basket_big',  name:'加固大木背架 (+32斤)',req:'堅韌硬木 x2 ＋ 普通木材 x2' },
+      { id:'shield_wood', name:'硬木包邊圓盾 (+5防)', req:'堅韌硬木 x2 ＋ 厚實野獸皮 x1' },
+      { id:'axe_iron',    name:'粗鐵伐木斧',         req:'粗鐵礦石 x2 ＋ 普通木材 x1' },
+      { id:'pick_iron',   name:'粗鐵鎬',             req:'粗鐵礦石 x2 ＋ 普通木材 x1' },
+      { id:'herb_spade',  name:'採藥鏟',             req:'粗鐵礦石 x1 ＋ 普通木材 x1' },
+      { id:'skin_knife',  name:'粗製剝皮小刀',       req:'粗鐵礦石 x1 ＋ 普通木材 x1' }
+    ];
+    return `
+      <div class="grid-2 mb2">
+        ${renderSkillHeader('smithing')}
+        ${renderSkillHeader('carpentry')}
+      </div>
+      <div class="grid-2">
+        ${list.map(r => `<div class="sub-box flex-between">
+          <div><b class="sm c-sky">${r.name}</b><div class="xs c-muted">材料：${r.req}</div></div>
+          <button class="btn btn-sm btn-sky" data-act="craft" data-id="${r.id}" ${(!isHome || starved)?'disabled':''}>🔨 打造</button>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+  else if (activeLifeSub === 'shop') {
+    return renderVillageShop();
+  }
+  return '';
+}
+
+function renderVillageShop() {
+  const inVillage = S.loc === 'village';
+  const navHtml = `
+    <div class="flex-between mb2">
+      <div class="flex-row">
+        ${SHOP_SUBTABS.map(st => `<button class="btn btn-sm shop-tab ${activeShopSub===st.id?'active':''}" data-shop="${st.id}">${st.label}</button>`).join('')}
+      </div>
+      ${!inVillage ? `<button class="btn btn-sm btn-sky" data-act="go" data-id="village">👣 前往青石村坊市 (${calcTravelMins('village')}分)</button>` : '<span class="tag c-jade">已身處坊市</span>'}
+    </div>
+  `;
+
+  if (activeShopSub === 'black') {
+    return navHtml + `
+      <div class="parchment-box">
+        <b>🕯️ 青石村地下黑市（暫未開放）</b><br>
+        黑市暗門深鎖，掌櫃僅接待踏入<b>煉氣期</b>或持有神秘黑市令牌之修士。請先穩步修煉提升境界！
+      </div>
+    `;
+  }
+
+  if (activeShopSub === 'gem') {
+    return navHtml + `
+      <div class="xs c-muted mb2">🌿 珍寶閣高價收購八階異獸內丹與靈骨珍寶：</div>
+      <div class="grid-2">
+        ${S.treasures.length ? S.treasures.map((tr, idx) => {
+          const g = GRADES[tr.gradeIdx];
+          return `<div class="sub-box flex-between">
+            <div><b class="sm ${g.css}">${tr.name}</b><div class="xs c-muted">回收價：${g.price} 文</div></div>
+            <button class="btn btn-sm btn-gold" data-act="sellTreasure" data-idx="${idx}" ${!inVillage?'disabled':''}>出售(${g.price}文)</button>
+          </div>`;
+        }).join('') : '<div class="sub-box xs c-muted">背囊暫無八階珍寶可售。</div>'}
+      </div>
+    `;
+  }
+
+  const buyLists = {
+    grain:  ['ration_cake','water_bag','seed_veggie','seed_radish','seed_corn'],
+    smith:  ['knife_wood','axe_iron','pick_iron','herb_spade','hoe_small','skin_knife','bow_hunter','spear_iron','shield_wood','cloth_linen','hat_bamboo','boots_straw'],
+    clinic: ['herb_1','herb_2','med_bleed','med_blood','med_spirit','seed_herb_1','seed_herb_3'],
+    hunter: []
+  };
+
+  const bagSellables = Object.keys(S.inv).filter(k => (S.inv[k]||0) > 0 && ITEMS[k] && ITEMS[k].sell && k !== 'water_bag');
+  const matKeys = Object.keys(S.inv).filter(k => (S.inv[k]||0) > 0 && ITEMS[k] && ['mat','herb'].includes(ITEMS[k].cat));
+
+  return navHtml + `
+    ${buyLists[activeShopSub].length ? `
+      <div class="bold sm c-gold mb2">🛒 本店商品供應（專營對應種類）</div>
+      <div class="grid-2 mb2">
+        ${buyLists[activeShopSub].map(k => {
+          const it = ITEMS[k] || TOOL_DEFS[k];
+          return `<div class="sub-box flex-between">
+            <div><b class="sm">${it.name}</b><div class="xs c-muted">${it.desc}</div></div>
+            <button class="btn btn-sm btn-gold" data-act="buy" data-id="${k}" ${!inVillage?'disabled':''}>買(${it.buy}文)</button>
+          </div>`;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    ${activeShopSub === 'smith' ? `
+      <div class="sub-box mb2">
+        <div class="bold sm c-sky mb2">🔨 張鐵匠鋪・自由選材定制打造（武器／護盾／衣服／頭飾／靴／飾品／背架）</div>
+        <div class="flex-row">
+          <select id="forgeSlot">
+            <option value="main">主手兵器 (手工費35文起)</option>
+            <option value="sub">副手護盾 (手工費30文起)</option>
+            <option value="body">護甲衣服 (手工費40文起)</option>
+            <option value="head">頭盔頭飾 (手工費22文起)</option>
+            <option value="boots">輕便戰靴 (手工費22文起)</option>
+            <option value="acc">護身飾品 (手工費25文起)</option>
+            <option value="back">負重背架 (手工費28文起)</option>
+          </select>
+          <select id="forgeMat1">
+            ${matKeys.length ? matKeys.map(m => `<option value="${m}">${ITEMS[m].name} (存${S.inv[m]})</option>`).join('') : '<option value="">無自備材料</option>'}
+          </select>
+          <span>＋</span>
+          <select id="forgeMat2">
+            ${matKeys.length ? matKeys.map(m => `<option value="${m}">${ITEMS[m].name} (存${S.inv[m]})</option>`).join('') : '<option value="">無自備材料</option>'}
+          </select>
+          <input type="text" id="forgeName" placeholder="自訂裝備名稱(可留空)" style="width:140px;" />
+          <button class="btn btn-sm btn-gold" data-act="customForge" ${(!inVillage || matKeys.length < 2)?'disabled':''}>開爐定制</button>
+        </div>
+      </div>
+
+      <div class="bold sm c-jade mb2">🔧 張鐵匠鋪・付費 100% 精修裝備耐久</div>
+      <div class="grid-2 mb2">
+        ${S.toolList.filter(t => t.dur < 100 && t.loc !== 'chest').map(inst => {
+          const sp = getEqSpec(inst);
+          const fee = sp.repairFee || 12;
+          return `<div class="sub-box flex-between">
+            <div><b class="sm">${sp.name} (耐久 ${Math.round(inst.dur)}%)</b></div>
+            <button class="btn btn-sm btn-sky" data-act="bsRepair" data-uid="${inst.uid}" ${!inVillage?'disabled':''}>精修至100% (${fee}文)</button>
+          </div>`;
+        }).join('') || '<div class="xs c-muted mb2">隨身裝備耐久皆滿，無需維修。</div>'}
+      </div>
+    ` : ''}
+
+    <div class="bold sm c-jade mb2">💰 出售随身物品（對應專店高價回收，變壞食材價格大跌）</div>
+    <div class="grid-2">
+      ${bagSellables.length ? bagSellables.map(k => {
+        const it = ITEMS[k];
+        const price = getShopSellPrice(k, activeShopSub);
+        const isSpec = it.shopCat === activeShopSub;
+        const fs = getFreshStatusSummary(k);
+        const spoilTag = (fs && fs.freshQty <= 0) ? ' [已變壞低價]' : '';
+        return `<div class="sub-box flex-between">
+          <div>
+            <b class="sm">${it.name} x${S.inv[k]}${spoilTag}</b>
+            <div class="xs ${isSpec?'c-gold bold':'c-muted'}">${isSpec ? '★ 本店專營高價回收！' : '非本店專營（回收價較低）'}</div>
+          </div>
+          <button class="btn btn-sm btn-gold" data-act="sell" data-id="${k}" ${!inVillage?'disabled':''}>賣1件 (+${price}文)</button>
+        </div>`;
+      }).join('') : '<div class="xs c-muted">背囊暫無可出售物品。</div>'}
+    </div>
+  `;
+}
+
+/* ==================== 19. 事件委派、創角與主時間迴圈 ==================== */
+document.addEventListener('click', function(e) {
+  const nav = e.target.closest('.nav-item');
+  if (nav) {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-view').forEach(x => x.classList.remove('active'));
+    nav.classList.add('active');
+    activeTab = nav.getAttribute('data-tab');
+    document.getElementById('view-' + activeTab).classList.add('active');
+    renderAll();
+    return;
+  }
+
+  const sub = e.target.closest('.sub-tab');
+  if (sub) {
+    activeLifeSub = sub.getAttribute('data-sub');
+    renderAll();
+    return;
+  }
+
+  const shopBtn = e.target.closest('.shop-tab');
+  if (shopBtn) {
+    activeShopSub = shopBtn.getAttribute('data-shop');
+    renderAll();
+    return;
+  }
+
+  const spd = e.target.closest('[data-speed]');
+  if (spd) {
+    S.timeSpeed = parseInt(spd.getAttribute('data-speed'), 10) || 1;
+    saveState(); updateHeader();
+    return;
+  }
+
+  const jmp = e.target.closest('[data-jump]');
+  if (jmp) {
+    const mins = parseFloat(jmp.getAttribute('data-jump')) || 10;
+    fastForwardMins(mins);
+    return;
+  }
+
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.getAttribute('data-act');
+  const id = btn.getAttribute('data-id');
+  const idx = parseInt(btn.getAttribute('data-idx'), 10);
+  const uid = btn.getAttribute('data-uid');
+
+  if (act === 'go') goLocation(id);
+  else if (act === 'meditate') startMeditation(parseInt(btn.getAttribute('data-mins'), 10) || 60);
+  else if (act === 'drink') doDrink();
+  else if (act === 'refill') doRefillWater();
+  else if (act === 'eat') requestEatFood(id, false);
+  else if (act === 'useMed') doUseMedicine(id);
+  else if (act === 'cook') doCookRaw(id);
+  else if (act === 'brew') doBrewMedicine(id);
+  else if (act === 'craft') doCraftRecipe(id);
+  else if (act === 'gather') doGather();
+  else if (act === 'hunt') startHunt(btn.getAttribute('data-also') === '1');
+  else if (act === 'woodcut') doWoodcut();
+  else if (act === 'mining') doMining();
+  else if (act === 'butcher') doButcher(id);
+  else if (act === 'startDry') startAirDry(id, parseInt(btn.getAttribute('data-qty'), 10) || 1);
+  else if (act === 'collectDry') collectDryingRack(idx);
+  else if (act === 'store') doStoreItem(id, 1);
+  else if (act === 'withdraw') doWithdrawItem(id, 1);
+  else if (act === 'quickStore') doQuickStoreMats(false);
+  else if (act === 'quickPrep') doQuickOutingPrep();
+  else if (act === 'equipInst') doEquipInst(uid);
+  else if (act === 'storeInst') doStoreEquipInst(uid);
+  else if (act === 'selfRepair') doSelfRepairTool(uid);
+  else if (act === 'bsRepair') doBlacksmithRepair(uid);
+  else if (act === 'customForge') {
+    const slot = document.getElementById('forgeSlot').value;
+    const m1 = document.getElementById('forgeMat1').value;
+    const m2 = document.getElementById('forgeMat2').value;
+    const nm = document.getElementById('forgeName').value;
+    doCustomForge(slot, m1, m2, nm);
+  }
+  else if (act === 'buy') doBuyShop(id);
+  else if (act === 'sell') doSellShopItem(id, activeShopSub);
+  else if (act === 'sellTreasure') doSellTreasure(idx);
+  else if (act === 'absorb') doAbsorbTreasure(idx);
+  else if (act === 'unlockPlot') doUnlockPlot(idx);
+  else if (act === 'harvest') doHarvest(idx);
+  else if (act === 'farmAct') {
+    const subAct = btn.getAttribute('data-sub');
+    startFarmMicroAction(idx, subAct);
+    saveState(); renderAll();
+  }
+  else if (act === 'addStep') {
+    const t = document.getElementById('selNewStep').value;
+    const m = parseInt(document.getElementById('inpNewStepMins').value, 10) || 60;
+    S.stepQueue.push(makeStepItem(t, m));
+    saveState(); renderAll();
+  }
+  else if (act === 'stepUp' && idx > 0) {
+    const tmp = S.stepQueue[idx - 1];
+    S.stepQueue[idx - 1] = S.stepQueue[idx];
+    S.stepQueue[idx] = tmp;
+    saveState(); renderAll();
+  }
+  else if (act === 'stepDown' && idx < S.stepQueue.length - 1) {
+    const tmp = S.stepQueue[idx + 1];
+    S.stepQueue[idx + 1] = S.stepQueue[idx];
+    S.stepQueue[idx] = tmp;
+    saveState(); renderAll();
+  }
+  else if (act === 'stepDel') {
+    S.stepQueue.splice(idx, 1);
+    if (S.stepIdx >= S.stepQueue.length) S.stepIdx = 0;
+    saveState(); renderAll();
+  }
+  else if (act === 'presetQueue') {
+    const pr = btn.getAttribute('data-preset');
+    if (pr === 'cult') {
+      S.stepQueue = [makeStepItem('eat_drink',5), makeStepItem('meditate',180), makeStepItem('eat_drink',5), makeStepItem('meditate',180)];
+    } else if (pr === 'miner') {
+      S.stepQueue = [makeStepItem('eat_drink',5), makeStepItem('woodcut_trip',20), makeStepItem('mining_trip',20), makeStepItem('meditate',60)];
+    } else {
+      S.stepQueue = [
+        makeStepItem('eat_drink',5), makeStepItem('farm_patrol',10), makeStepItem('mountain_go',60),
+        makeStepItem('butcher_one',10), makeStepItem('dry_prep',60), makeStepItem('cook_batch',10),
+        makeStepItem('eat_drink',5), makeStepItem('meditate',120)
+      ];
+    }
+    S.stepIdx = 0;
+    saveState(); renderAll();
+  }
+});
+
+document.addEventListener('change', function(e) {
+  if (e.target.id === 'selAutoEat') { S.autoEatFood = e.target.value; saveState(); }
+  else if (e.target.id === 'inpRetreat') { S.retreatHpPct = Math.max(15, Math.min(85, parseInt(e.target.value,10)||45)); saveState(); }
+  else if (e.target.id === 'chkLoopQueue') { S.loopQueue = e.target.checked; saveState(); }
+  else if (e.target.classList.contains('selPlotTarget')) {
+    const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+    if (S.plots[idx]) S.plots[idx].targetSeed = e.target.value;
+    saveState();
+  }
+});
+
+document.addEventListener('click', function(e) {
+  if (e.target.id === 'btnToggleAuto') {
+    S.autoSchedule = !S.autoSchedule;
+    addLog(S.autoSchedule ? '▶️ 已啟動微步驟排程自動執行！' : '⏸️ 已暫停微步驟自動執行。', 'c-gold');
+    saveState(); renderAll();
+  }
+  else if (e.target.id === 'btnSimDay') simulateStepQueueRun(1440);
+  else if (e.target.id === 'btnCloseSummary') document.getElementById('modalSummary').classList.remove('show');
+  else if (e.target.id === 'btnEmergencyVillage') goLocation('village');
+  else if (e.target.id === 'btnResumeTask') resumePausedTask();
+  else if (e.target.id === 'btnDiscardPaused') { S.pausedTask = null; saveState(); renderAll(); }
+  else if (e.target.id === 'btnCancelAction') {
+    if (S.task) { addLog(`⚠️ 已手動中斷【${S.task.label}】。`, 'c-red'); S.task = null; saveState(); renderAll(); }
+  }
+  else if (e.target.id === 'btnClearLog') { S.logs = []; addLog('📜 日誌已清空。'); saveState(); }
+  else if (e.target.id === 'btnReset') document.getElementById('modalReset').classList.add('show');
+  else if (e.target.id === 'btnCancelReset') document.getElementById('modalReset').classList.remove('show');
+  else if (e.target.id === 'btnConfirmReset') {
+    localStorage.removeItem(SAVE_KEY);
+    S = createFreshState();
+    document.getElementById('modalReset').classList.remove('show');
+    openCreateModal();
+  }
+  else if (e.target.id === 'btnCancelEat') {
+    pendingFoodId = null;
+    document.getElementById('modalFoodWarn').classList.remove('show');
+  }
+  else if (e.target.id === 'btnConfirmEat') {
+    const fid = pendingFoodId;
+    pendingFoodId = null;
+    document.getElementById('modalFoodWarn').classList.remove('show');
+    if (fid) requestEatFood(fid, true);
+  }
+});
+
+/* 創角洗點視窗 */
+let alloc = { str:3, agi:3, con:3, spi:3 };
+function openCreateModal() {
+  alloc = { str:3, agi:3, con:3, spi:3 };
+  renderCreateStats();
+  document.getElementById('modalCreate').classList.add('show');
+}
+
+function renderCreateStats() {
+  const used = (alloc.str-3) + (alloc.agi-3) + (alloc.con-3) + (alloc.spi-3);
+  const left = 4 - used;
+  document.getElementById('ptsLeft').textContent = left;
+  const rows = [
+    { k:'str', name:'💪 力量（負重・兵器攻擊）' },
+    { k:'agi', name:'🦶 敏捷（身法・逃跑成功率）' },
+    { k:'con', name:'🛡️ 體質（氣血上限・抗擊打）' },
+    { k:'spi', name:'🔮 靈力（打坐吐納・煉藥感應）' }
+  ];
+  document.getElementById('createStats').innerHTML = rows.map(r => `
+    <div class="sub-box flex-between">
+      <span class="sm">${r.name}</span>
+      <div class="flex-row">
+        <button class="btn btn-sm" data-csub="${r.k}" ${alloc[r.k]<=3?'disabled':''}>-</button>
+        <b class="c-gold" style="width:24px;text-align:center;">${alloc[r.k]}</b>
+        <button class="btn btn-sm btn-jade" data-cadd="${r.k}" ${left<=0?'disabled':''}>+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('createStats').addEventListener('click', function(e) {
+  const sub = e.target.getAttribute('data-csub');
+  const add = e.target.getAttribute('data-cadd');
+  if (sub && alloc[sub] > 3) { alloc[sub] -= 1; renderCreateStats(); }
+  if (add) {
+    const used = (alloc.str-3) + (alloc.agi-3) + (alloc.con-3) + (alloc.spi-3);
+    if (used < 4) { alloc[add] += 1; renderCreateStats(); }
+  }
+});
+
+document.getElementById('btnRoll').addEventListener('click', function() {
+  alloc = { str:3, agi:3, con:3, spi:3 };
+  const keys = ['str','agi','con','spi'];
+  for (let i = 0; i < 4; i++) alloc[keys[Math.floor(Math.random()*4)]] += 1;
+  renderCreateStats();
+});
+
+document.getElementById('btnStartGame').addEventListener('click', function() {
+  S.str = alloc.str; S.agi = alloc.agi; S.con = alloc.con; S.spi = alloc.spi;
+  S.hp = maxHp();
+  S.created = true;
+  document.getElementById('modalCreate').classList.remove('show');
+  addLog('🌱 你喺青石鎮外茅屋醒來，門口山泉水清澈見底，凡人求生修仙路正式開啟！', 'c-gold');
+  saveState(); renderAll();
+});
+
+/* 啟動與主計時器 */
+window.onload = function() {
+  if (!S.created) {
+    openCreateModal();
+  } else {
+    const now = simNow();
+    const offlineMs = now - S.lastSimMs;
+    if (offlineMs > 5000) {
+      stepSimulation(offlineMs);
+      addLog(`⏳ 離線期間時光流逝約 ${Math.round(offlineMs/60000)} 分鐘。`, 'c-sky');
+    }
+    S.lastSimMs = now;
+  }
+  renderAll();
+
+  let lastRealTick = Date.now();
+  setInterval(function() {
+    const realNow = Date.now();
+    const realElapsed = realNow - lastRealTick;
+    lastRealTick = realNow;
+
+    if (S.timeSpeed > 1) {
+      S.offsetMs += realElapsed * (S.timeSpeed - 1);
+    }
+    const now = simNow();
+    const dt = now - S.lastSimMs;
+    if (dt > 0) {
+      stepSimulation(dt);
+      S.lastSimMs = now;
+    }
+    updateHeader();
+  }, 1000);
+
+  setInterval(saveState, 15000);
+};
+})();
+</script>
+</body>
+</html>
